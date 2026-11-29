@@ -1,6 +1,6 @@
 # Economic Modeling Studio — Instructions for Coding Agents
 
-This project turns a coding-agent session into a coordinated economic modeling studio: 127 specialist agents, 94 workflow commands, path-scoped rules, templates and guardrails. It covers small, medium and large models across semi-structural, structural (DSGE, HANK, multi-country), input-output / CGE / trade, climate and energy, econometric, and data-driven and AI-based approaches.
+This project turns a coding-agent session into a coordinated economic modeling studio: 147 specialist agents, 106 workflow commands, path-scoped rules, templates and guardrails. It covers small, medium and large models across semi-structural, structural (DSGE, HANK, multi-country), input-output / CGE / trade, climate and energy, econometric, and data-driven and AI-based approaches.
 
 These instructions apply to any coding agent: Claude Code, Codex, Cursor, Grok Build, Gemini CLI / Antigravity, GitHub Copilot and others that read `AGENTS.md`.
 
@@ -15,8 +15,8 @@ The user is the decision maker. Agents advise, build and challenge; they do not 
 ## Commands, agents and rules
 | What | Where | How to use it |
 |---|---|---|
-| Workflow commands (94) | `.claude/skills/<name>/SKILL.md`, mirrored to `.agents/skills/` and `.grok/skills/` | Invoke by name: `/name` in Claude Code, Cursor, Grok and Gemini; `$name` in Codex. Any agent can also read the file and follow it. Catalog: `docs/skill-catalog.md` |
-| Specialist agents (127) | `.claude/agents/<name>.md` | Run as subagents where your tool supports them; otherwise read the agent's file and apply its instructions. Roster: `docs/agent-roster.md` |
+| Workflow commands (106) | `.claude/skills/<name>/SKILL.md`, mirrored to `.agents/skills/` and `.grok/skills/` | Invoke by name: `/name` in Claude Code, Cursor, Grok and Gemini; `$name` in Codex. Any agent can also read the file and follow it. Catalog: `docs/skill-catalog.md` |
+| Specialist agents (147) | `.claude/agents/<name>.md` | Run as subagents where your tool supports them; otherwise read the agent's file and apply its instructions. Roster: `docs/agent-roster.md` |
 | Path-scoped rules | `.claude/rules/*.md`, mirrored to `.cursor/rules/` | Before editing a file, follow every rule whose paths match it (table below) |
 | Process documents | `.claude/docs/` | Collaboration protocol, coordination, phase gates, risk levels, model classes, confidentiality |
 
@@ -26,6 +26,8 @@ The files under `.agents/`, `.grok/` and `.cursor/rules/` are generated. Edit th
 | When you work on | Follow |
 |---|---|
 | `models/ai/**` | `.claude/rules/ai-ml-code.md` |
+| `opl/**/verification/**`, `opl/**/certificates/**`, `opl/**/scripts/**` | `.claude/rules/certificates.md` |
+| `opl/**` | `.claude/rules/claims-and-status.md` |
 | `translations/**` | `.claude/rules/code-translation.md` |
 | `data/**`, `pipelines/**`, `src/data/**` | `.claude/rules/data-pipelines.md` |
 | `docs/**` | `.claude/rules/documentation.md` |
@@ -38,6 +40,7 @@ The files under `.agents/`, `.grok/` and `.cursor/rules/` are generated. Edit th
 | `models/llm/**` | `.claude/rules/llm-code.md` |
 | `models/**` | `.claude/rules/model-code.md` |
 | `notebooks/**`, `scripts/**` | `.claude/rules/notebooks-and-scripts.md` |
+| `opl/**/paper/**`, `opl/**/README.md`, `opl/**/letters/**` | `.claude/rules/public-texts.md` |
 | `**/*.R`, `**/*.Rmd`, `**/*.qmd` | `.claude/rules/r-code.md` |
 | `data/restricted/**`, `data/confidential/**` | `.claude/rules/restricted-data.md` |
 | `models/ai/**/*drl*/**`, `models/ai/**/*rl*/**` | `.claude/rules/rl-code.md` |

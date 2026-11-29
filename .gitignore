@@ -34,3 +34,8 @@ Manifest.toml
 *.asv
 *.mexw64
 *.log
+
+# Private fixtures (unpublished instances); never committed
+tests/private/*
+!tests/private/README.md
+studio-config.local.yaml

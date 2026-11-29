@@ -1,0 +1,30 @@
+{
+ "max_n1": {
+  "value": "1",
+  "kind": "max",
+  "over": "all instances of size 1",
+  "rounding": "exact",
+  "printed_by": "verification/count_max.py"
+ },
+ "max_n2": {
+  "value": "2",
+  "kind": "max",
+  "over": "all instances of size 2",
+  "rounding": "exact",
+  "printed_by": "verification/count_max.py"
+ },
+ "max_n3": {
+  "value": "3",
+  "kind": "max",
+  "over": "all instances of size 3",
+  "rounding": "exact",
+  "printed_by": "verification/count_max.py"
+ },
+ "n4_lower": {
+  "value": "10",
+  "kind": "lower_bound",
+  "over": "all instances of size 4",
+  "rounding": "exact",
+  "printed_by": "verification/count_max.py"
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "result": "toy-stable-matchings",
+ "title": "Maximum number of stable matchings for sizes 1 to 4: a worked example",
+ "version": "1.0",
+ "abstract": "A worked example of the Open Problems Lab. It recomputes known values: the maximum number of stable matchings of an instance with n men and n women and complete strict lists is 1, 2 and 3 for n = 1, 2, 3, by enumeration of every instance, and at least 10 for n = 4, by an explicit instance. Two separately written programs give the same numbers.",
+ "keywords": ["stable matching", "Gale-Shapley", "enumeration", "certificate", "worked example"],
+ "related_identifiers": [],
+ "claims": [
+  {
+   "id": "C1",
+   "text": "For n = 1, 2, 3 the maximum number of stable matchings is 1, 2, 3.",
+   "kind": "computation",
+   "domain": "every instance of sizes 1 to 3 with complete strict lists (exhaustive)",
+   "source": {"ref": "Gale and Shapley (1962), American Mathematical Monthly 69", "page": "", "quote": "a man and a woman who are not married to each other but would both prefer each other to their actual mates (paraphrase of the blocking pair; quotation to be added from the source)"},
+   "implements": [{"file": "verification/count_max.py", "clause": "rm[m][w] < rm[m][p[m]] and rw[w][m] < rw[w][h[w]]"},
+                  {"file": "verification/check_backtrack.py", "clause": "rank_m[m][w2] < rank_m[m][w] and rank_w[w2][m] < rank_w[w2][m2]"}],
+   "status": "computed by exhaustive enumeration and re-checked by an independently written program",
+   "certificates": [{"file": "verification/count_max.py (enumeration)", "checked_by": ["count_max.py", "check_backtrack.py"]}],
+   "questions": {
+    "statement": {"answer": "yes", "evidence": "the blocking-pair test in both programs is the textbook definition (strict preference on both sides)"},
+    "checks": {"answer": "yes", "evidence": "two programs, different methods (enumeration of permutations; backtracking over rank tables), same output"},
+    "new": {"answer": "open", "evidence": "not claimed: these values are known; this is a worked example"},
+    "reviewed": {"answer": "no", "evidence": "no independent review"}
+   },
+   "sweep": {"file": "none: known values, no claim of novelty", "when": "2026-11-29"},
+   "milestones": [{"when": "2026-11-29 01:30 UTC", "what": "both programs give 1, 2, 3"}]
+  },
+  {
+   "id": "C2",
+   "text": "Some instance of size 4 has 10 stable matchings.",
+   "kind": "computation",
+   "domain": "one instance of size 4 (certificates/n4_ten.txt)",
+   "source": {"ref": "as C1", "page": "", "quote": "as C1"},
+   "implements": [{"file": "verification/count_max.py", "clause": "stable_count"}, {"file": "verification/check_backtrack.py", "clause": "count_stable"}],
+   "status": "computed by exhaustive enumeration and re-checked by an independently written program",
+   "certificates": [{"file": "verification/certificates/n4_ten.txt", "checked_by": ["count_max.py", "check_backtrack.py"]}],
+   "questions": {
+    "statement": {"answer": "yes", "evidence": "as C1"},
+    "checks": {"answer": "yes", "evidence": "both programs count 10 stable matchings of the certificate"},
+    "new": {"answer": "open", "evidence": "not claimed: known value"},
+    "reviewed": {"answer": "no", "evidence": "no independent review"}
+   },
+   "sweep": {"file": "none: known values, no claim of novelty", "when": "2026-11-29"},
+   "milestones": [{"when": "2026-11-29 01:30 UTC", "what": "both programs count 10"}]
+  }
+ ],
+ "not_established": [
+  "That 10 is the maximum for n = 4: the enumeration of every instance of size 4 was not run here.",
+  "Anything for n = 5 or more."
+ ],
+ "log": []
+}

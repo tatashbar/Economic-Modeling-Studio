@@ -89,7 +89,7 @@ Extensions can also add checks that run before or after every operation (`api.ho
 People use the studio as before. In addition, the studio can be connected to any client of the Model Context Protocol (Claude Code, Claude Desktop, Cursor, Codex, Gemini CLI, VS Code and others), so that agents in that client can use it. `tools/mcp_server.py` is the connection, set up once in the client. It uses only the standard library and the stdio transport.
 
 - **Tools.** Every operation of the protocol is a tool: `lego.check` is `lego_check`, `hello` is `studio_hello`. Operations added by extensions appear without changes. The sign-off is not offered at all. Tools that change a model are marked as such and change it only with `apply: true`. Each result carries the protocol response as structured content, so an agent reads codes, fixes and fingerprints directly.
-- **Prompts.** The 94 skills are prompts: `/lego-check`, `/validate-model` and the rest, with the full instructions.
+- **Prompts.** The 106 skills are prompts: `/lego-check`, `/validate-model` and the rest, with the full instructions.
 - **Resources.** The protocol (`studio://protocol`), the port registry, the brick catalog, the example models, `AGENTS.md`, the guides, each skill (`studio://skills/<name>`) and each specialist agent (`studio://agents/<name>`).
 - **Compact mode.** `--compact` offers a single tool, `studio_call`, that takes protocol messages and batches: one tool description instead of twenty, and many operations per call.
 - **Fewer tools.** `--tools lego,ka` offers only some groups.

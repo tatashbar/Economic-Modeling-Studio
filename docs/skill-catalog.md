@@ -1,6 +1,6 @@
 # Skill Catalog
 
-94 slash commands. Source of truth: `.claude/skills/`.
+106 slash commands. Source of truth: `.claude/skills/`.
 
 ## Onboarding
 
@@ -120,6 +120,25 @@
 | `/milestone-review` [milestone or project] | `project-planning-specialist` | Reviews progress against milestones: scope, schedule, risk, quality, dependencies and re-planning. |
 | `/retrospective` [project or round] | `project-planning-specialist` | Runs a retrospective on a forecast round, model build or project: what worked, what failed, what to change. |
 | `/model-release` [model name] [version] | `project-planning-specialist` | Releases a model version: checks approvals, tags code, data and parameters, updates the registry and writes release notes. |
+
+## Open Problems
+
+The Open Problems Lab (`docs/open-problems-lab.md`).
+
+| Command | Primary agent | What it does |
+|---|---|---|
+| `/open-problem` [problem, paper or field] | `open-problems-orchestrator` | Orchestrates the Open Problems Lab end to end: scout, sweep, statement, experiments, certificates, independent check, proof, referee reading, numbers audit and package, with a gate before anything leaves the machine. |
+| `/scout-problems` [field, survey or paper] | `open-problem-scout` | Extracts open problems from a field or a paper with exact source statements, status, best known bounds, reach and a first evidence milestone for each. |
+| `/priority-sweep` [arXiv id] [phrases] | `priority-sweep-specialist` | Runs a literature and priority sweep and reports what was searched and what was not; never calls a result new. |
+| `/pin-statement` [problem] | `statement-keeper` | Writes the exact statement and domain, quotes the source definition next to each implementing program clause, and starts the claims ledger. |
+| `/run-experiment` [sub-target] | `exact-computation-specialist` | Runs enumeration, SAT, SMT or exact LP/MILP experiments on a pinned statement, rediscovering known records first; floating point proposes, never certifies. |
+| `/certify-result` [result] | `certificate-checker` | Gives every computational claim a certificate and a short verifier; checks proof logs and exact LP certificates; runs controls and tamper tests. |
+| `/second-verifier` [result] | `independent-verifier` | Has a separate agent write a second verifier from the definition only, in its own folder, without reading the first verifier. |
+| `/referee-read` [manuscript] | `referee-reader` | Reads a whole manuscript as an adversarial referee, answers the four questions for every result and ends with 'ready to show to a human expert' or numbered corrections. |
+| `/formalize-lean` [statement] | `lean-formalization-specialist` | Formalizes a statement and its proof in Lean 4 (optional toolchain): statement first and audited, then proof, #print axioms, no native_decide unless stated. |
+| `/numbers-audit` [paper] | `numbers-consistency-auditor` | Checks that every number in a paper comes from the numbers file, that each sentence describes its number as the program defined it, and that README outputs equal a real fresh run. |
+| `/package-result` [result folder] [output folder] | `research-package-builder` | Builds a deposit ready for a person to upload: paper, source, verification bundle, README, licences, .zenodo.json and checklist, after a privacy scrub and a fresh-copy run. |
+| `/draft-letter` [recipient and purpose] | `correspondence-drafter` | Drafts short messages to the authors of a conjecture or of data used; addresses only from public sources, named; drafts only, never sent. |
 
 ## Team Orchestration
 

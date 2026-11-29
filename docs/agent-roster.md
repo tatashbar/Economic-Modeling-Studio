@@ -1,6 +1,6 @@
 # Agent Roster
 
-127 agents, grouped by area of expertise. Source of truth: `.claude/agents/`.
+147 agents, grouped by area of expertise. Source of truth: `.claude/agents/`.
 
 | Area | Agents |
 |---|---|
@@ -17,7 +17,8 @@
 | Integrated Policy Framework (IPF) | 4 |
 | Growth, Labor, Distribution & Development | 5 |
 | AI & Machine Learning | 16 |
-| Games, Agents & Strategic Behavior | 6 |
+| Games, Agents & Strategic Behavior | 13 |
+| Open Problems & Proof | 13 |
 | Data & Statistics | 7 |
 | Computation & Engineering | 7 |
 | Code Translation | 6 |
@@ -179,7 +180,7 @@
 | [`interpretable-ml-specialist`](../.claude/agents/interpretable-ml-specialist.md) | Makes AI models explainable: feature attribution, partial dependence, surrogate models, uncertainty and economic plausibility tests. |
 | [`differentiable-programming-specialist`](../.claude/agents/differentiable-programming-specialist.md) | Builds differentiable economic models in JAX/PyTorch/Julia: autodiff for estimation, calibration, sensitivity and optimal policy. |
 
-## Games, Agents & Strategic Behavior (6)
+## Games, Agents & Strategic Behavior (13)
 
 | Agent | Role |
 |---|---|
@@ -189,6 +190,33 @@
 | [`policy-interaction-games-specialist`](../.claude/agents/policy-interaction-games-specialist.md) | Models policy interaction: monetary-fiscal games, international coordination, central-bank commitment vs. discretion, strategic spillovers. |
 | [`sovereign-crisis-games-specialist`](../.claude/agents/sovereign-crisis-games-specialist.md) | Models sovereign debt, default and currency crises: Eaton-Gersovitz, bargaining, global games, bank runs, restructuring. |
 | [`policy-wargame-facilitator`](../.claude/agents/policy-wargame-facilitator.md) | Designs and runs policy wargames, tabletop exercises and serious games for crisis preparedness and training. |
+| [`auction-theory-specialist`](../.claude/agents/auction-theory-specialist.md) | Optimal and multi-item auctions: Myerson, BIC versus DSIC, bundling, revenue bounds by duality, certified LP relaxations and their open problems. |
+| [`matching-markets-specialist`](../.claude/agents/matching-markets-specialist.md) | Stable matching and matching markets: two- and three-sided models, random markets, counting stable matchings, lattice structure, and their open problems. |
+| [`fair-division-specialist`](../.claude/agents/fair-division-specialist.md) | Fair division of goods and chores: EFX, EF1, maximin share, Nash welfare, cake cutting, existence and approximation questions and their open problems. |
+| [`algorithmic-game-theory-specialist`](../.claude/agents/algorithmic-game-theory-specialist.md) | Equilibrium computation and complexity: Lemke-Howson, support enumeration, approximate Nash, PPAD, price of anarchy, and their open problems. |
+| [`social-choice-specialist`](../.claude/agents/social-choice-specialist.md) | Social choice, voting and tournaments: axioms and impossibility, tournament solutions, computational social choice, and their open problems. |
+| [`information-design-contracts-specialist`](../.claude/agents/information-design-contracts-specialist.md) | Bayesian persuasion, information design and contract theory: concavification, Bayes correlated equilibrium, optimal and simple contracts, and their open problems. |
+| [`learning-in-games-specialist`](../.claude/agents/learning-in-games-specialist.md) | Learning dynamics in games: no-regret learning, convergence to equilibria, fictitious play, stochastic games, and their open problems. |
+
+## Open Problems & Proof (13)
+
+The agents of the Open Problems Lab (`docs/open-problems-lab.md`). They work on open problems in economic theory and game theory with the field specialists above.
+
+| Agent | Role |
+|---|---|
+| [`open-problem-scout`](../.claude/agents/open-problem-scout.md) | Finds open problems in a field or a paper: exact source statement with page and quotation, status, best known bounds, reach, and a first evidence milestone for each. |
+| [`priority-sweep-specialist`](../.claude/agents/priority-sweep-specialist.md) | Runs literature and priority sweeps (arXiv, OpenAlex, Semantic Scholar, Crossref, GitHub code, issues and pull requests, proof repositories) and lists what was searched and what was not. |
+| [`statement-keeper`](../.claude/agents/statement-keeper.md) | Writes the exact statement and its domain, pairs each sentence of the source definition with the program clause that implements it, and keeps what is established and what is not current. |
+| [`exact-computation-specialist`](../.claude/agents/exact-computation-specialist.md) | Runs experiments on open problems: exhaustive enumeration for small sizes, SAT, SMT, LP and MILP with exact rational certificates, and heuristic search, after first rediscovering known records. |
+| [`certificate-checker`](../.claude/agents/certificate-checker.md) | Gives every computational claim a certificate file and a short verifier: proof logs (DRAT, LRAT) with a checker, exact LP certificates, controls in both directions and tamper tests. |
+| [`independent-verifier`](../.claude/agents/independent-verifier.md) | Writes a second verifier from the definition only, in its own folder, without reading the first verifier's programs, ideally by a different method. |
+| [`proof-writer`](../.claude/agents/proof-writer.md) | Writes paper proofs step by step and an independent second derivation, labelling every claim as theorem, computation, sketch or conjecture. |
+| [`referee-reader`](../.claude/agents/referee-reader.md) | Reads a whole manuscript as an adversarial referee and ends with 'ready to show to a human expert' or a numbered list of corrections, answering the four questions for every result. |
+| [`lean-formalization-specialist`](../.claude/agents/lean-formalization-specialist.md) | Formalizes statements and proofs in Lean 4 (optional toolchain): statement first and audited for faithfulness, proof, #print axioms, no native_decide unless stated. |
+| [`numbers-consistency-auditor`](../.claude/agents/numbers-consistency-auditor.md) | Checks that every number in a paper comes from one numbers file, that each sentence describes its number the way the program defined it, and that README expected outputs equal a real run. |
+| [`research-package-builder`](../.claude/agents/research-package-builder.md) | Builds a deposit ready for a person to upload: paper with a status table, README, licences, .zenodo.json, privacy scrub, fresh-copy run, LaTeX built with pdflatex --disable-installer. |
+| [`correspondence-drafter`](../.claude/agents/correspondence-drafter.md) | Drafts short e-mails to the authors of a conjecture or of data used, with addresses only from public pages or the authors' papers (source named); drafts only, never sent; replies handled as corrections. |
+| [`open-problems-orchestrator`](../.claude/agents/open-problems-orchestrator.md) | Runs open-problem work end to end: a timestamped state log, evidence milestones instead of percentages, exact status words, and one hard gate before anything leaves the machine. |
 
 ## Data & Statistics (7)
 

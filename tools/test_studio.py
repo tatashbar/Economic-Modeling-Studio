@@ -190,7 +190,7 @@ class TestIntegrity(unittest.TestCase):
         skills = len(glob.glob(os.path.join(ROOT, ".claude", "skills", "*", "SKILL.md")))
         readme = read(os.path.join(ROOT, "README.md"))
         claude = read(os.path.join(ROOT, "CLAUDE.md"))
-        self.assertEqual(agents, 127)
+        self.assertEqual(agents, 147)
         self.assertIn(f"{agents} specialist agents", readme)
         self.assertIn(f"{skills} skills", readme)
         self.assertIn(f"{agents} specialized agents", claude)
@@ -202,7 +202,7 @@ class TestIntegrity(unittest.TestCase):
         roster_counts = [int(n) for _, n in re.findall(r"^## (.+?) \((\d+)\)$", roster, re.M)]
         table = readme.split("## The agents", 1)[1].split("\n## ", 1)[0]
         readme_counts = [int(n) for n in re.findall(r"^\| [^|]+ \| (\d+) \|", table, re.M)]
-        self.assertEqual(sum(roster_counts), 127)
+        self.assertEqual(sum(roster_counts), 147)
         self.assertEqual(readme_counts, roster_counts)
 
     def test_no_hierarchy_in_agents(self):
@@ -1743,6 +1743,7 @@ class TestTranslate(unittest.TestCase):
 
 
 from test_agents import *  # noqa: E402,F401,F403  (protocol, MCP, workspace, loop and economy tests)
+from test_research import *  # noqa: E402,F401,F403  (Open Problems Lab)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

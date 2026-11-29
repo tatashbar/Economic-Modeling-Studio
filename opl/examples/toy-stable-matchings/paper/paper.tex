@@ -1,0 +1,34 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\hypersetup{pdfauthor={\oplAuthor}, pdftitle={Maximum number of stable matchings for sizes 1 to 4}, pdfcreator={pdflatex}, pdfproducer={pdflatex}}
+\title{Maximum number of stable matchings for sizes 1 to 4: a worked example}
+\author{\oplAuthor}
+\date{Version 1.0, 29 November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A worked example of a verified computation. The maximum number of stable matchings, over all instances of size $n$ with complete strict lists, is \opl{max_n1} over all instances of size 1, \opl{max_n2} over all instances of size 2 and \opl{max_n3} over all instances of size 3; for size 4 it is at least \opl{n4_lower} over all instances of size 4, by an explicit instance. These values are known; no novelty is claimed. Not yet peer reviewed.
+\end{abstract}
+
+\section{Statement}
+An instance of size $n$ has $n$ men and $n$ women; each ranks all members of the other side in a strict order. A matching pairs every man with a woman. A man and a woman block it when each strictly prefers the other to the partner given by the matching; a matching is stable when no pair blocks it.
+
+\section{Results and their status}
+\begin{tabular}{lll}
+claim & domain & status \\ \hline
+maximum $1, 2, 3$ for $n = 1, 2, 3$ & every instance & enumeration, re-checked by a second program \\
+at least $10$ for $n = 4$ & one instance & counted by two programs \\
+\end{tabular}
+
+\medskip
+The maximum is \opl{max_n3} over all instances of size 3, found by checking every instance. For size 4 the instance in the certificate has \opl{n4_lower} stable matchings, so the maximum is at least that, over all instances of size 4.
+
+\section{What is not established}
+That 10 is the maximum for $n = 4$ (every instance of size 4 was not enumerated here), and anything for larger $n$.
+
+\section{How this work was carried out}
+\oplAIUse
+
+\end{document}
