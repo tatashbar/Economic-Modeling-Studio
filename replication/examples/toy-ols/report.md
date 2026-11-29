@@ -27,6 +27,8 @@
 
 Median absolute relative difference (reproduction or reimplementation): 0.3%; largest: 10.1%.
 
+Relative difference is (replicated - original) / |original|: for a negative coefficient a negative difference means a larger effect in absolute value; the ratio replicated / original is above 1 when the effect is larger.
+
 | Claim | Location | Original | Replicated | Rel. diff. | Ratio | Same sign | Sig. orig./repl. | In orig. CI | Status | Cause |
 |---|---|---:|---:|---:|---:|:-:|:-:|:-:|---|---|
 | T1.c1.x ★ | Table 1, column (1), row x | 0.620 | 0.620 | 0.0% | 1.000 | yes | yes/yes | yes | reproduced exactly |  |

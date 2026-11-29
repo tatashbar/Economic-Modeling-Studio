@@ -260,6 +260,7 @@ def assess(led):
             r["reason"] = c.get("not_tested_reason", "no attempt")
             rows.append(r)
             continue
+        r["decimals"] = orig.get("decimals")
         for lev in LEVELS:
             atts = [a for a in c["attempts"] if a.get("level") == lev]
             if not atts:
@@ -286,7 +287,7 @@ def assess(led):
         base = r["levels"].get("reproduction") or r["levels"].get("reimplementation")
         r["status"] = base["status"] if base else NOTTEST
         if not base:
-            r["reason"] = "no reproduction or reimplementation attempt"
+            r["reason"] = c.get("not_tested_reason") or "no reproduction or reimplementation attempt"
         rows.append(r)
     return {"settings": {"rel_tol": tol, "alpha": alpha}, "claims": rows, "summary": summarize(rows)}
 
@@ -312,6 +313,7 @@ def summarize(rows):
 
 # ------------------------------------------------------------------ report
 def _fmt(x, nd=3):
+    nd = 3 if nd is None else nd
     if x is None:
         return "—"
     if isinstance(x, bool):
@@ -357,6 +359,8 @@ def report(led, a=None):
              f"largest: {_pct(b['max_abs_rel_diff'])}.")
     L += ["", "| Claim | Location | Original | Replicated | Rel. diff. | Ratio | Same sign | Sig. orig./repl. | In orig. CI | Status | Cause |",
           "|---|---|---:|---:|---:|---:|:-:|:-:|:-:|---|---|"]
+    L.insert(len(L) - 2, "Relative difference is (replicated - original) / |original|: for a negative coefficient a negative "
+             "difference means a larger effect in absolute value; the ratio replicated / original is above 1 when the effect is larger.\n")
     for r in a["claims"]:
         base = r["levels"].get("reproduction") or r["levels"].get("reimplementation")
         if not base:
@@ -365,8 +369,9 @@ def report(led, a=None):
             continue
         m = base["attempts"][-1]
         sig = f"{_fmt(m.get('sig_original'))}/{_fmt(m.get('sig_replicated'))}" if "sig_original" in m else "—"
-        L.append(f"| {r['id']}{' ★' if r['headline'] else ''} | {r['location']} | {_fmt(m.get('original', r['original']))} | "
-                 f"{_fmt(m.get('replicated'))} | {_pct(m.get('rel_diff')) if isinstance(m.get('rel_diff'), float) else '—'} | "
+        nd = r.get("decimals")
+        L.append(f"| {r['id']}{' ★' if r['headline'] else ''} | {r['location']} | {_fmt(m.get('original', r['original']), nd)} | "
+                 f"{_fmt(m.get('replicated'), nd)} | {_pct(m.get('rel_diff')) if isinstance(m.get('rel_diff'), float) else '—'} | "
                  f"{_fmt(m.get('ratio'))} | {_fmt(m.get('same_sign'))} | {sig} | {_fmt(m.get('in_original_ci'))} | {m['status']} | {m.get('cause', '')} |")
     var = [(r, lv) for r in a["claims"] for lv in ("reanalysis", "extension") if lv in r["levels"]]
     if var:
@@ -450,6 +455,8 @@ def scan(path):
                     v, s = _n(c), _n(se)
                 except ValueError:
                     continue
+                if ("." not in se and (1800 <= s <= 2100 or "." not in c)) or ("." not in c and not stars):
+                    continue   # a year, a reference such as "7 (2012)" or a count such as "100 (0.024)"
                 dec = len(c.split(".")[1]) if "." in c else 0
                 drafts.append({"id": f"p{pno}.l{i + 1}.c{col}", "kind": "coefficient", "printed": f"{c}{stars} ({se})",
                                "location": f"page {pno}, line {i + 1}, column {col}" + (f" ({tables[-1].strip()[:60]})" if tables else ""),

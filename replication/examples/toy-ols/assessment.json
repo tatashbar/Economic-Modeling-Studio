@@ -58,6 +58,7 @@
      "status": "reproduced exactly"
     }
    },
+   "decimals": 3,
    "status": "reproduced exactly"
   },
   {
@@ -196,6 +197,7 @@
      "ratio_max": 1.0321554591091955
     }
    },
+   "decimals": 3,
    "status": "reproduced within tolerance"
   },
   {
@@ -229,6 +231,7 @@
      "status": "reproduced exactly"
     }
    },
+   "decimals": 3,
    "status": "reproduced exactly"
   },
   {
@@ -285,6 +288,7 @@
      "status": "same sign and significance, different size"
     }
    },
+   "decimals": 3,
    "status": "same sign and significance, different size"
   },
   {
@@ -329,6 +333,7 @@
      "status": "reproduced exactly"
     }
    },
+   "decimals": 0,
    "status": "reproduced exactly"
   },
   {
@@ -406,6 +411,7 @@
      "summary": "holds in all 4 variants"
     }
    },
+   "decimals": null,
    "status": "same direction and significance"
   }
  ],
