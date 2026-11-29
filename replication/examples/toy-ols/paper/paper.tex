@@ -1,0 +1,37 @@
+\documentclass{article}
+\begin{document}
+\title{A toy paper for the Paper Replication Lab}
+\author{Fictitious authors}
+\date{Version 1}
+\maketitle
+% This paper is made up. Its data are synthetic (data/make_data.py) and its printed numbers include
+% deliberate slips, so that the example exercises every part of the replication tools.
+
+\begin{abstract}
+Using 300 observations from 2000 to 2019, we find that $x$ has a positive and significant effect on $y$
+in all specifications.
+\end{abstract}
+
+\section{Data and method}
+We regress $y$ on $x$, with and without the control $z$, by ordinary least squares with classical standard
+errors. Column (3) uses the first fifteen years of the sample.
+
+\begin{table}[h]
+\centering
+\caption{Table 1. Effect of $x$ on $y$}
+\begin{tabular}{lccc}
+ & (1) & (2) & (3) \
+x & 0.620*** & 0.557*** & 0.681*** \
+  & (0.087) & (0.100) & (0.121) \
+z &  & 0.084 & 0.044 \
+  &  & (0.091) & (0.111) \
+N & 300 & 300 & 225 \
+\end{tabular}
+
+\smallskip
+Standard errors in parentheses. *** p<0.01, ** p<0.05, * p<0.1.
+\end{table}
+
+\section{Conclusion}
+The effect of $x$ is positive and significant in all specifications.
+\end{document}

@@ -1,6 +1,6 @@
 # Agent Roster
 
-147 agents, grouped by area of expertise. Source of truth: `.claude/agents/`.
+157 agents, grouped by area of expertise. Source of truth: `.claude/agents/`.
 
 | Area | Agents |
 |---|---|
@@ -23,6 +23,7 @@
 | Computation & Engineering | 7 |
 | Code Translation | 6 |
 | Validation, Risk & Ethics | 6 |
+| Paper Replication & Robustness | 10 |
 | Communication & Capacity Building | 5 |
 
 ## Framing, Methods & Governance (6)
@@ -252,6 +253,23 @@ The agents of the Open Problems Lab (`docs/open-problems-lab.md`). They work on 
 | [`model-code-translation-specialist`](../.claude/agents/model-code-translation-specialist.md) | Translates model code between Dynare, IRIS, RISE, MATLAB, Octave, Python, Julia, GAMS, GEMPACK, AMPL, TROLL and C/C++, matching steady states, solutions, impulse responses and simulations. |
 | [`legacy-code-translation-specialist`](../.claude/agents/legacy-code-translation-specialist.md) | Translates legacy code (COBOL, Fortran, GAUSS, TSP, FAME/AREMOS, Excel and VBA, SQL, C) into maintained languages with exact arithmetic, record layouts and control flow preserved. |
 | [`translation-equivalence-auditor`](../.claude/agents/translation-equivalence-auditor.md) | Independently tests whether translated code reproduces the source: reference outputs, tolerances, comparisons, edge cases, and a verdict on the translation. |
+
+## Paper Replication & Robustness (10)
+
+The agents of the Paper Replication Lab (`docs/paper-replication-lab.md`). Given a paper or working paper, they find out how far its results hold and by how much.
+
+| Agent | Role |
+|---|---|
+| [`paper-replication-orchestrator`](../.claude/agents/paper-replication-orchestrator.md) | Runs the replication of a paper or working paper end to end: claims, package search, reproduction, reimplementation, robustness and the assessment of how far and by how much the results hold. |
+| [`paper-claims-extractor`](../.claude/agents/paper-claims-extractor.md) | Reads a paper and lists every result to be checked (table cells, coefficients, standard errors, statistics, headline sentences) with location, reported value and precision, in the replication ledger. |
+| [`replication-package-locator`](../.claude/agents/replication-package-locator.md) | Finds the authors' code and data (journal archives, openICPSR, Dataverse, Zenodo, GitHub, authors' pages), checks licenses and access, and lists what was searched and what was not. |
+| [`data-reconstruction-specialist`](../.claude/agents/data-reconstruction-specialist.md) | Rebuilds a paper's data set from public sources when the authors' data are missing: series, vintages, sample, transformations, with every deviation from the paper recorded. |
+| [`computational-reproduction-specialist`](../.claude/agents/computational-reproduction-specialist.md) | Reruns the authors' code on their data in a clean environment (Stata, R, MATLAB, Dynare, Python, Julia, EViews) and records each reproduced number, the environment and every manual step. |
+| [`independent-reimplementation-specialist`](../.claude/agents/independent-reimplementation-specialist.md) | Writes new code from the paper's text alone, without reading the authors' code, and records which steps the text left ambiguous and which choice was made. |
+| [`robustness-reanalysis-specialist`](../.claude/agents/robustness-reanalysis-specialist.md) | Tests how far results survive other reasonable choices and new data: samples, estimators, controls, clustering, outliers, specification curves, multiple testing and extensions to later years. |
+| [`theory-and-model-results-checker`](../.claude/agents/theory-and-model-results-checker.md) | Checks the theoretical and model-based results of a paper: derivations, steady states, calibrations, impulse responses, simulations and the numerical claims built on them. |
+| [`replication-assessment-specialist`](../.claude/agents/replication-assessment-specialist.md) | Judges how far and by how much results hold: compares every attempt with the original, assigns the fixed status words, measures the size of gaps and summarizes robustness, from the ledger alone. |
+| [`replication-report-writer`](../.claude/agents/replication-report-writer.md) | Writes the replication report and, if wanted, a neutral draft letter to the authors: what was checked, how far and by how much results hold, causes of gaps, and what was not tested. |
 
 ## Validation, Risk & Ethics (6)
 

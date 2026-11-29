@@ -1,0 +1,241 @@
+{
+ "format": "prl/1",
+ "paper": {
+  "title": "A toy paper for the Paper Replication Lab",
+  "authors": "Fictitious authors",
+  "source": "replication/examples/toy-ols/paper/paper.tex",
+  "version": "Version 1",
+  "read": "whole paper",
+  "type": "empirical"
+ },
+ "package": {
+  "status": "found",
+  "where": "authors_code/ and data/ in this folder",
+  "searched": [
+   "the example folder"
+  ],
+  "not_searched": [
+   "outside sources (the paper is fictitious)"
+  ],
+  "date": "2026-11-29"
+ },
+ "settings": {
+  "rel_tol": 0.05,
+  "alpha": 0.05,
+  "headline_only": false
+ },
+ "claims": [
+  {
+   "id": "T1.c1.x",
+   "kind": "coefficient",
+   "location": "Table 1, column (1), row x",
+   "headline": true,
+   "original": {
+    "value": 0.62,
+    "se": 0.087,
+    "decimals": 3,
+    "stars": "***"
+   },
+   "attempts": [
+    {
+     "level": "reproduction",
+     "label": "authors' code, unchanged",
+     "value": 0.6201143434972433,
+     "se": 0.08731708098809801,
+     "environment": "Python 3.11.0, Windows"
+    },
+    {
+     "level": "reimplementation",
+     "label": "from the text (partialling out)",
+     "value": 0.6201143434972427,
+     "se": 0.08731708098809797,
+     "environment": "Python 3.11.0, Windows"
+    }
+   ]
+  },
+  {
+   "id": "T1.c2.x",
+   "kind": "coefficient",
+   "location": "Table 1, column (2), row x",
+   "headline": true,
+   "original": {
+    "value": 0.557,
+    "se": 0.1,
+    "decimals": 3,
+    "stars": "***"
+   },
+   "attempts": [
+    {
+     "level": "reproduction",
+     "label": "authors' code, unchanged",
+     "value": 0.5749105907238221,
+     "se": 0.10016182717629224,
+     "environment": "Python 3.11.0, Windows",
+     "cause": "typo in the paper",
+     "note": "0.575 computed, 0.557 printed: transposed digits"
+    },
+    {
+     "level": "reimplementation",
+     "label": "from the text (partialling out)",
+     "value": 0.5749105907238219,
+     "se": 0.10016182717629227,
+     "environment": "Python 3.11.0, Windows",
+     "cause": "typo in the paper"
+    },
+    {
+     "level": "reanalysis",
+     "label": "HC1 robust standard errors",
+     "value": 0.5749105907238219,
+     "se": 0.07827735404542087,
+     "n": 300
+    },
+    {
+     "level": "reanalysis",
+     "label": "observations with residuals beyond 3 s.d. dropped",
+     "value": 0.5197535069163086,
+     "se": 0.06374744072121516,
+     "n": 295
+    },
+    {
+     "level": "reanalysis",
+     "label": "linear year trend added",
+     "value": 0.5743841284710427,
+     "se": 0.10036721475776093,
+     "n": 300
+    },
+    {
+     "level": "reanalysis",
+     "label": "years 2010 to 2019 only",
+     "value": 0.4448178127894451,
+     "se": 0.10349656728171706,
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "T1.c2.z",
+   "kind": "coefficient",
+   "location": "Table 1, column (2), row z",
+   "headline": false,
+   "original": {
+    "value": 0.084,
+    "se": 0.091,
+    "decimals": 3,
+    "stars": ""
+   },
+   "attempts": [
+    {
+     "level": "reproduction",
+     "label": "authors' code, unchanged",
+     "value": 0.08374726560593138,
+     "se": 0.09084235007821959,
+     "environment": "Python 3.11.0, Windows"
+    }
+   ]
+  },
+  {
+   "id": "T1.c3.x",
+   "kind": "coefficient",
+   "location": "Table 1, column (3), row x",
+   "headline": false,
+   "original": {
+    "value": 0.681,
+    "se": 0.121,
+    "decimals": 3,
+    "stars": "***"
+   },
+   "attempts": [
+    {
+     "level": "reproduction",
+     "label": "authors' code, unchanged",
+     "value": 0.6119545407795204,
+     "se": 0.12464074234808818,
+     "environment": "Python 3.11.0, Windows",
+     "cause": "unknown",
+     "note": "the code gives 0.612; the printed 0.681 could not be obtained from it"
+    },
+    {
+     "level": "reimplementation",
+     "label": "from the text (partialling out)",
+     "value": 0.6119545407795203,
+     "se": 0.12464074234808811,
+     "environment": "Python 3.11.0, Windows",
+     "cause": "unknown"
+    }
+   ]
+  },
+  {
+   "id": "T1.c3.N",
+   "kind": "count",
+   "location": "Table 1, column (3), row N",
+   "original": {
+    "value": 225,
+    "decimals": 0
+   },
+   "attempts": [
+    {
+     "level": "reproduction",
+     "label": "authors' code, unchanged",
+     "value": 225,
+     "se": null,
+     "environment": "Python 3.11.0, Windows"
+    },
+    {
+     "level": "reimplementation",
+     "label": "from the text (partialling out)",
+     "value": 225,
+     "se": null,
+     "environment": "Python 3.11.0, Windows"
+    }
+   ]
+  },
+  {
+   "id": "S.conclusion",
+   "kind": "text",
+   "location": "Abstract and Conclusion",
+   "headline": true,
+   "quote": "The effect of x is positive and significant in all specifications.",
+   "original": {
+    "sign": "+",
+    "significant": true
+   },
+   "attempts": [
+    {
+     "level": "reproduction",
+     "label": "column (2), authors' code",
+     "value": 0.5749105907238221,
+     "se": 0.10016182717629224,
+     "environment": "Python 3.11.0, Windows"
+    },
+    {
+     "level": "reanalysis",
+     "label": "HC1 robust standard errors",
+     "value": 0.5749105907238219,
+     "se": 0.07827735404542087,
+     "n": 300
+    },
+    {
+     "level": "reanalysis",
+     "label": "observations with residuals beyond 3 s.d. dropped",
+     "value": 0.5197535069163086,
+     "se": 0.06374744072121516,
+     "n": 295
+    },
+    {
+     "level": "reanalysis",
+     "label": "linear year trend added",
+     "value": 0.5743841284710427,
+     "se": 0.10036721475776093,
+     "n": 300
+    },
+    {
+     "level": "reanalysis",
+     "label": "years 2010 to 2019 only",
+     "value": 0.4448178127894451,
+     "se": 0.10349656728171706,
+     "n": 150
+    }
+   ]
+  }
+ ]
+}

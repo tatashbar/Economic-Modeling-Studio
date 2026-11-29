@@ -19,7 +19,7 @@ Replicate published or reported results from the replication package in a clean 
 
 **Use it when** results are about to be published or used in advice, after model changes, or when reported numbers are questioned.
 
-**Do not use it when** the replication package does not exist yet; build it first with the reproducibility engineer.
+**Do not use it when** the replication package does not exist yet; build it first with the reproducibility engineer. For a published paper or working paper by others, use `/replicate-paper` (the Paper Replication Lab).
 
 ## Before you start
 1. **Check required inputs.** For each input below record `FOUND` or `ABSENT` (never 'assumed'):
@@ -68,5 +68,6 @@ The report documents the environment, run results, the number-tracing map and th
 - Manual steps needed to replicate are reported as findings
 
 ## Suggested next steps
+- `/replicate-paper` (papers by others)
 - `/validate-model`
 - `/model-release`

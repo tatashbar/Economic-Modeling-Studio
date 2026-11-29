@@ -999,8 +999,8 @@ LOADED = []
 
 
 def load_extensions(folders=None):
-    """Built-in modules first (workspace, economy, evolve, swarm, research), then extensions/*.py and STUDIO_EXTENSIONS folders."""
-    for mod in ("workspace", "economy", "evolve", "swarm", "research"):
+    """Built-in modules first (workspace, economy, evolve, swarm, research, replication), then extensions/*.py and STUDIO_EXTENSIONS folders."""
+    for mod in ("workspace", "economy", "evolve", "swarm", "research", "replication"):
         path = os.path.join(TOOLS, mod + ".py")
         if os.path.exists(path) and mod not in LOADED:
             m = importlib.import_module(mod)

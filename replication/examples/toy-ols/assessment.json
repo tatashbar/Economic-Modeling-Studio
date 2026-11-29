@@ -1,0 +1,452 @@
+{
+ "settings": {
+  "rel_tol": 0.05,
+  "alpha": 0.05
+ },
+ "claims": [
+  {
+   "id": "T1.c1.x",
+   "location": "Table 1, column (1), row x",
+   "kind": "coefficient",
+   "headline": true,
+   "original": 0.62,
+   "levels": {
+    "reproduction": {
+     "attempts": [
+      {
+       "original": 0.62,
+       "replicated": 0.6201143434972433,
+       "difference": 0.00011434349724326331,
+       "rel_diff": 0.0001844249955536505,
+       "ratio": 1.0001844249955536,
+       "equal_at_reported_precision": true,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "in_original_ci": true,
+       "z_difference": 0.0009276535387937483,
+       "in_prediction_interval": true,
+       "status": "reproduced exactly",
+       "label": "authors' code, unchanged",
+       "cause": "",
+       "holds": true
+      }
+     ],
+     "status": "reproduced exactly"
+    },
+    "reimplementation": {
+     "attempts": [
+      {
+       "original": 0.62,
+       "replicated": 0.6201143434972427,
+       "difference": 0.0001143434972427082,
+       "rel_diff": 0.00018442499555275518,
+       "ratio": 1.0001844249955527,
+       "equal_at_reported_precision": true,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "in_original_ci": true,
+       "z_difference": 0.0009276535387892451,
+       "in_prediction_interval": true,
+       "status": "reproduced exactly",
+       "label": "from the text (partialling out)",
+       "cause": "",
+       "holds": true
+      }
+     ],
+     "status": "reproduced exactly"
+    }
+   },
+   "status": "reproduced exactly"
+  },
+  {
+   "id": "T1.c2.x",
+   "location": "Table 1, column (2), row x",
+   "kind": "coefficient",
+   "headline": true,
+   "original": 0.557,
+   "levels": {
+    "reproduction": {
+     "attempts": [
+      {
+       "original": 0.557,
+       "replicated": 0.5749105907238221,
+       "difference": 0.017910590723822062,
+       "rel_diff": 0.0321554591091958,
+       "ratio": 1.0321554591091957,
+       "equal_at_reported_precision": false,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "in_original_ci": true,
+       "z_difference": 0.12654456841688227,
+       "in_prediction_interval": true,
+       "status": "reproduced within tolerance",
+       "label": "authors' code, unchanged",
+       "cause": "typo in the paper",
+       "holds": true
+      }
+     ],
+     "status": "reproduced within tolerance"
+    },
+    "reimplementation": {
+     "attempts": [
+      {
+       "original": 0.557,
+       "replicated": 0.5749105907238219,
+       "difference": 0.01791059072382184,
+       "rel_diff": 0.0321554591091954,
+       "ratio": 1.0321554591091955,
+       "equal_at_reported_precision": false,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "in_original_ci": true,
+       "z_difference": 0.12654456841688067,
+       "in_prediction_interval": true,
+       "status": "reproduced within tolerance",
+       "label": "from the text (partialling out)",
+       "cause": "typo in the paper",
+       "holds": true
+      }
+     ],
+     "status": "reproduced within tolerance"
+    },
+    "reanalysis": {
+     "attempts": [
+      {
+       "original": 0.557,
+       "replicated": 0.5749105907238219,
+       "difference": 0.01791059072382184,
+       "rel_diff": 0.0321554591091954,
+       "ratio": 1.0321554591091955,
+       "equal_at_reported_precision": false,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "in_original_ci": true,
+       "z_difference": 0.14103551313173035,
+       "in_prediction_interval": true,
+       "status": "reproduced within tolerance",
+       "label": "HC1 robust standard errors",
+       "cause": "",
+       "holds": true
+      },
+      {
+       "original": 0.557,
+       "replicated": 0.5197535069163086,
+       "difference": -0.037246493083691434,
+       "rel_diff": -0.06686982600303668,
+       "ratio": 0.9331301739969633,
+       "equal_at_reported_precision": false,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "in_original_ci": true,
+       "z_difference": -0.3140762034795461,
+       "in_prediction_interval": true,
+       "status": "same sign and significance, different size",
+       "label": "observations with residuals beyond 3 s.d. dropped",
+       "cause": "",
+       "holds": true
+      },
+      {
+       "original": 0.557,
+       "replicated": 0.5743841284710427,
+       "difference": 0.017384128471042648,
+       "rel_diff": 0.03121028450815556,
+       "ratio": 1.0312102845081557,
+       "equal_at_reported_precision": false,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "in_original_ci": true,
+       "z_difference": 0.12269886066697724,
+       "in_prediction_interval": true,
+       "status": "reproduced within tolerance",
+       "label": "linear year trend added",
+       "cause": "",
+       "holds": true
+      },
+      {
+       "original": 0.557,
+       "replicated": 0.4448178127894451,
+       "difference": -0.11218218721055495,
+       "rel_diff": -0.20140428583582576,
+       "ratio": 0.7985957141641743,
+       "equal_at_reported_precision": false,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "in_original_ci": true,
+       "z_difference": -0.7795028602457476,
+       "in_prediction_interval": true,
+       "status": "same sign and significance, different size",
+       "label": "years 2010 to 2019 only",
+       "cause": "",
+       "holds": true
+      }
+     ],
+     "holds_k": 4,
+     "holds_n": 4,
+     "summary": "holds in all 4 variants",
+     "ratio_median": 0.9821702292525595,
+     "ratio_min": 0.7985957141641743,
+     "ratio_max": 1.0321554591091955
+    }
+   },
+   "status": "reproduced within tolerance"
+  },
+  {
+   "id": "T1.c2.z",
+   "location": "Table 1, column (2), row z",
+   "kind": "coefficient",
+   "headline": false,
+   "original": 0.084,
+   "levels": {
+    "reproduction": {
+     "attempts": [
+      {
+       "original": 0.084,
+       "replicated": 0.08374726560593138,
+       "difference": -0.0002527343940686294,
+       "rel_diff": -0.0030087427865313023,
+       "ratio": 0.9969912572134687,
+       "equal_at_reported_precision": true,
+       "same_sign": true,
+       "sig_original": false,
+       "sig_replicated": false,
+       "in_original_ci": true,
+       "z_difference": -0.001965550232354794,
+       "in_prediction_interval": true,
+       "status": "reproduced exactly",
+       "label": "authors' code, unchanged",
+       "cause": "",
+       "holds": true
+      }
+     ],
+     "status": "reproduced exactly"
+    }
+   },
+   "status": "reproduced exactly"
+  },
+  {
+   "id": "T1.c3.x",
+   "location": "Table 1, column (3), row x",
+   "kind": "coefficient",
+   "headline": false,
+   "original": 0.681,
+   "levels": {
+    "reproduction": {
+     "attempts": [
+      {
+       "original": 0.681,
+       "replicated": 0.6119545407795204,
+       "difference": -0.06904545922047967,
+       "rel_diff": -0.10138833953080714,
+       "ratio": 0.8986116604691928,
+       "equal_at_reported_precision": false,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "in_original_ci": true,
+       "z_difference": -0.3974678656156864,
+       "in_prediction_interval": true,
+       "status": "same sign and significance, different size",
+       "label": "authors' code, unchanged",
+       "cause": "unknown",
+       "holds": true
+      }
+     ],
+     "status": "same sign and significance, different size"
+    },
+    "reimplementation": {
+     "attempts": [
+      {
+       "original": 0.681,
+       "replicated": 0.6119545407795203,
+       "difference": -0.06904545922047978,
+       "rel_diff": -0.1013883395308073,
+       "ratio": 0.8986116604691927,
+       "equal_at_reported_precision": false,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "in_original_ci": true,
+       "z_difference": -0.3974678656156872,
+       "in_prediction_interval": true,
+       "status": "same sign and significance, different size",
+       "label": "from the text (partialling out)",
+       "cause": "unknown",
+       "holds": true
+      }
+     ],
+     "status": "same sign and significance, different size"
+    }
+   },
+   "status": "same sign and significance, different size"
+  },
+  {
+   "id": "T1.c3.N",
+   "location": "Table 1, column (3), row N",
+   "kind": "count",
+   "headline": false,
+   "original": 225,
+   "levels": {
+    "reproduction": {
+     "attempts": [
+      {
+       "original": 225.0,
+       "replicated": 225.0,
+       "difference": 0.0,
+       "rel_diff": 0.0,
+       "ratio": 1.0,
+       "equal_at_reported_precision": true,
+       "status": "reproduced exactly",
+       "label": "authors' code, unchanged",
+       "cause": "",
+       "holds": null
+      }
+     ],
+     "status": "reproduced exactly"
+    },
+    "reimplementation": {
+     "attempts": [
+      {
+       "original": 225.0,
+       "replicated": 225.0,
+       "difference": 0.0,
+       "rel_diff": 0.0,
+       "ratio": 1.0,
+       "equal_at_reported_precision": true,
+       "status": "reproduced exactly",
+       "label": "from the text (partialling out)",
+       "cause": "",
+       "holds": null
+      }
+     ],
+     "status": "reproduced exactly"
+    }
+   },
+   "status": "reproduced exactly"
+  },
+  {
+   "id": "S.conclusion",
+   "location": "Abstract and Conclusion",
+   "kind": "text",
+   "headline": true,
+   "original": "+",
+   "levels": {
+    "reproduction": {
+     "attempts": [
+      {
+       "status": "same direction and significance",
+       "original": "+",
+       "replicated": 0.5749105907238221,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "label": "column (2), authors' code",
+       "cause": "",
+       "holds": true
+      }
+     ],
+     "status": "same direction and significance"
+    },
+    "reanalysis": {
+     "attempts": [
+      {
+       "status": "same direction and significance",
+       "original": "+",
+       "replicated": 0.5749105907238219,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "label": "HC1 robust standard errors",
+       "cause": "",
+       "holds": true
+      },
+      {
+       "status": "same direction and significance",
+       "original": "+",
+       "replicated": 0.5197535069163086,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "label": "observations with residuals beyond 3 s.d. dropped",
+       "cause": "",
+       "holds": true
+      },
+      {
+       "status": "same direction and significance",
+       "original": "+",
+       "replicated": 0.5743841284710427,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "label": "linear year trend added",
+       "cause": "",
+       "holds": true
+      },
+      {
+       "status": "same direction and significance",
+       "original": "+",
+       "replicated": 0.4448178127894451,
+       "same_sign": true,
+       "sig_original": true,
+       "sig_replicated": true,
+       "label": "years 2010 to 2019 only",
+       "cause": "",
+       "holds": true
+      }
+     ],
+     "holds_k": 4,
+     "holds_n": 4,
+     "summary": "holds in all 4 variants"
+    }
+   },
+   "status": "same direction and significance"
+  }
+ ],
+ "summary": {
+  "all": {
+   "claims": 6,
+   "tested": 6,
+   "reproduced": 5,
+   "counts": {
+    "reproduced exactly": 3,
+    "reproduced within tolerance": 1,
+    "same direction and significance": 1,
+    "same sign and significance, different size": 1,
+    "same sign, different significance": 0,
+    "opposite sign": 0,
+    "not reproduced": 0,
+    "not tested": 0
+   },
+   "median_abs_rel_diff": 0.0030087427865313023,
+   "max_abs_rel_diff": 0.10138833953080714,
+   "variants_hold": 8,
+   "variants": 8
+  },
+  "headline": {
+   "claims": 3,
+   "tested": 3,
+   "reproduced": 3,
+   "counts": {
+    "reproduced exactly": 1,
+    "reproduced within tolerance": 1,
+    "same direction and significance": 1,
+    "same sign and significance, different size": 0,
+    "same sign, different significance": 0,
+    "opposite sign": 0,
+    "not reproduced": 0,
+    "not tested": 0
+   },
+   "median_abs_rel_diff": 0.016169942052374726,
+   "max_abs_rel_diff": 0.0321554591091958,
+   "variants_hold": 8,
+   "variants": 8
+  }
+ }
+}

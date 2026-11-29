@@ -1,6 +1,6 @@
 # Skill Catalog
 
-106 slash commands. Source of truth: `.claude/skills/`.
+114 slash commands. Source of truth: `.claude/skills/`.
 
 ## Onboarding
 
@@ -89,6 +89,21 @@
 | `/carbon-pricing-analysis` [policy design] | `carbon-pricing-emissions-specialist` | Analyzes carbon pricing and emissions policy: tax or trading design, border adjustment, revenue recycling, competitiveness and distributional effects. |
 | `/trade-policy-analysis` [trade scenario] | `trade-policy-simulation-specialist` | Simulates trade policy and tariff scenarios with quantitative trade and CGE models, including retaliation, value-chain propagation and welfare effects. |
 | `/supply-chain-shock` [shock description] | `production-networks-specialist` | Analyzes sectoral and supply-chain shocks with input-output and production-network models: propagation, bottlenecks, and price and quantity effects. |
+
+## Paper Replication
+
+The Paper Replication Lab (`docs/paper-replication-lab.md`).
+
+| Command | Primary agent | What it does |
+|---|---|---|
+| `/replicate-paper` [paper PDF, link or folder] | `paper-replication-orchestrator` | Replicates a paper or working paper end to end and reports how far its results hold and by how much: claims, package search, reproduction, reimplementation, robustness, assessment and report. |
+| `/extract-claims` [paper] | `paper-claims-extractor` | Lists every result of a paper to be checked (table cells, coefficients, standard errors, statistics, headline sentences) with location, value and precision, in a replication ledger. |
+| `/find-replication-package` [paper] | `replication-package-locator` | Searches for the authors' code and data, records licenses and access, and lists what was searched and what was not. |
+| `/reproduce-results` [package folder] | `computational-reproduction-specialist` | Reruns the authors' code on their data in a clean environment and adds each reproduced number to the ledger with the environment and every manual step. |
+| `/reimplement-paper` [paper] [data] | `independent-reimplementation-specialist` | Writes new code from the paper's text alone, without reading the authors' code, and lists every ambiguity with the choice made. |
+| `/reanalyze-robustness` [claims] | `robustness-reanalysis-specialist` | Tests how far results survive other reasonable choices and newer data, with the variants fixed before any is run, and adds every variant to the ledger. |
+| `/assess-replication` [ledger] | `replication-assessment-specialist` | Compares every attempt with the original from the ledger alone and reports how far and by how much results hold: status words, relative differences, ratios, intervals and robustness counts. |
+| `/replication-report` [replication folder] | `replication-report-writer` | Writes the replication report (and, on request, a neutral draft letter to the authors) from the assessment: scope, extent, size, robustness, causes and what was not tested. |
 
 ## Validation & QA
 
