@@ -79,6 +79,8 @@ The first two videos are narrated walkthroughs in the Claude Code terminal (CLI)
 
 [![Getting started: from Solow to a validated RBC model, 18 minutes](https://img.youtube.com/vi/GGUUbXAXKcg/maxresdefault.jpg)](https://www.youtube.com/watch?v=GGUUbXAXKcg)
 
+[Watch on YouTube](https://www.youtube.com/watch?v=GGUUbXAXKcg)
+
 One model grows from a first-year PhD exercise into an independently validated lego set, in one project.
 
 - [0:00](https://www.youtube.com/watch?v=GGUUbXAXKcg&t=0s) **Setup and the Solow model.** Cloning, enabling the commit guard, starting the agent in the studio folder (including the Claude desktop app's folder picker), `/start`, then `/quick-model` for Solow: steady state, the golden-rule saving rate and a rise in saving from 20% to 30%, with tests and a saved run labelled exploratory.
@@ -89,6 +91,8 @@ One model grows from a first-year PhD exercise into an independently validated l
 ### Advanced: a one-asset HANK model (6.5 minutes)
 
 [![Advanced: building a one-asset HANK model, 6.5 minutes](https://img.youtube.com/vi/4vfKXtBsdbg/maxresdefault.jpg)](https://www.youtube.com/watch?v=4vfKXtBsdbg)
+
+[Watch on YouTube](https://www.youtube.com/watch?v=4vfKXtBsdbg)
 
 `/build-hank` proposes a design and a calibration with a source for each value, and stops for approval before building. The household block (endogenous grid method, Rouwenhorst income process) is tested against permanent-income and representative-agent limits, and the sequence-space Jacobians against finite differences. The video then compares monetary-shock responses in HANK and a RANK benchmark, decomposes them into direct and indirect effects (the direct effect is 91% of the impact response in RANK and about 1% in HANK), and reports the distribution of marginal propensities to consume. A target that could not be checked is reported as "not assessed". The model is not independently validated in the video.
 
