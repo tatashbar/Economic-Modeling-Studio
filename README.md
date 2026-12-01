@@ -21,7 +21,7 @@ A studio for building, estimating, validating and using economic models. **157 s
 See [For AI agents](#for-ai-agents) and [docs/agents.md](docs/agents.md).
 
 ## Contents
-- [How it works](#how-it-works) · [Setup](#setup) · [Quick start](#quick-start) · [Demo](#demo-building-a-draft-model) · [Typical uses](#typical-uses) · [Works with your coding agent](#works-with-your-coding-agent) · [For AI agents](#for-ai-agents) · [What it covers](#what-it-covers)
+- [How it works](#how-it-works) · [Setup](#setup) · [Quick start](#quick-start) · [Demo videos](#demo-videos) · [Typical uses](#typical-uses) · [Works with your coding agent](#works-with-your-coding-agent) · [For AI agents](#for-ai-agents) · [What it covers](#what-it-covers)
 - [The agents](#the-agents) · [The skills](#the-skills) ([commands](#commands), [workflows](#typical-workflows)) · [Models as lego sets](#models-as-lego-sets) · [Quality controls](#quality-controls) · [Repository layout](#repository-layout)
 - [Intended use: public data only](#intended-use-public-data-only) · [Limitations](#limitations) · [Customizing](#customizing) · [Version history](#version-history) · [Acknowledgements](#acknowledgements)
 
@@ -55,6 +55,8 @@ The lifecycle has six stages: **Concept, Design, Build, Estimate, Validate, and 
 The hooks find the project root on their own, so the agent can start in any subfolder, and a missing hook script does nothing rather than blocking your session.
 
 ## Quick start
+New here? Watch the [18-minute getting-started video](https://www.youtube.com/watch?v=GGUUbXAXKcg) first (see [Demo videos](#demo-videos)).
+
 1. Get your own copy with git, then move into the new folder (the git commands below only work inside it):
    ```bash
    git clone https://github.com/tatashbar/Economic-Modeling-Studio.git
@@ -69,9 +71,30 @@ The hooks find the project root on their own, so the agent can start in any subf
 4. Type `/` and check that `start` appears in the list. If it does not, the session is in the wrong folder: go back to step 2. Then type `/start` (`$start` in Codex) and describe what you want to do, for example `/start build a simple small open economy model for Austria`. Alternatives: `/help` for what exists, `/project-stage-detect` to see where a project stands, `/adopt <path>` to bring in an existing model.
 5. Follow the suggested next command. A typical first step is `/scope-question`, then `/select-model-class`.
 
-## Demo: building a draft model
+## Demo videos
 
-*An actual test run of the studio, recorded in one take with no sound or narration: about 73 minutes from opening the repository to a saved, independently reviewed draft model and results report.*
+The first two videos are narrated walkthroughs in the Claude Code terminal (CLI), and the third is a full run in the Claude desktop app. Each one is a real session in a fresh copy of the studio. Only the prompts were planned; everything the studio says and produces is shown as it happened. The walkthroughs are replayed from the session log and sped up, and the narration is AI-generated. The studio works the same way with any coding agent that reads `AGENTS.md`.
+
+### Getting started: from Solow to a validated RBC model (18 minutes)
+
+[![Getting started: from Solow to a validated RBC model, 18 minutes](https://img.youtube.com/vi/GGUUbXAXKcg/maxresdefault.jpg)](https://www.youtube.com/watch?v=GGUUbXAXKcg)
+
+One model grows from a first-year PhD exercise into an independently validated lego set, in one project.
+
+- [0:00](https://www.youtube.com/watch?v=GGUUbXAXKcg&t=0s) **Setup and the Solow model.** Cloning, enabling the commit guard, starting the agent in the studio folder (including the Claude desktop app's folder picker), `/start`, then `/quick-model` for Solow: steady state, the golden-rule saving rate and a rise in saving from 20% to 30%, with tests and a saved run labelled exploratory.
+- [4:57](https://www.youtube.com/watch?v=GGUUbXAXKcg&t=297s) **Ramsey–Cass–Koopmans.** CRRA preferences, the saddle path, a permanent 10% rise in TFP against a Solow benchmark, and the modified golden rule. The model is set up as a lego set of baseplate, bricks, studs and stubs.
+- [8:41](https://www.youtube.com/watch?v=GGUUbXAXKcg&t=521s) **Plugging in bricks: a basic RBC model.** `/lego-add` attaches a fiscal brick and swaps in stochastic TFP, with the change-impact report shown before anything changes; the old brick goes to the parts bin. Impulse responses to TFP and spending shocks are checked against the nonlinear solution.
+- [12:25](https://www.youtube.com/watch?v=GGUUbXAXKcg&t=745s) **Independent validation.** `/validate-model` hands the model to `model-validation-specialist` and `replication-auditor`, which run in parallel and return "pass with conditions" with real findings. The findings are fixed, the guard hook blocks an `rm -rf`, and a recheck against the commit records all three bricks as validated, with the economist's sign-off still pending.
+
+### Advanced: a one-asset HANK model (6.5 minutes)
+
+[![Advanced: building a one-asset HANK model, 6.5 minutes](https://img.youtube.com/vi/4vfKXtBsdbg/maxresdefault.jpg)](https://www.youtube.com/watch?v=4vfKXtBsdbg)
+
+`/build-hank` proposes a design and a calibration with a source for each value, and stops for approval before building. The household block (endogenous grid method, Rouwenhorst income process) is tested against permanent-income and representative-agent limits, and the sequence-space Jacobians against finite differences. The video then compares monetary-shock responses in HANK and a RANK benchmark, decomposes them into direct and indirect effects (the direct effect is 91% of the impact response in RANK and about 1% in HANK), and reports the distribution of marginal propensities to consume. A target that could not be checked is reported as "not assessed". The model is not independently validated in the video.
+
+### Full run in real time: a draft oil-shock model for Norway (73 minutes)
+
+*A real test run in the Claude desktop app, recorded in one take with no sound or narration: about 73 minutes from opening the repository to a saved, independently reviewed draft model and results report.*
 
 [![Demo video: building a draft oil-shock model for Norway, 73 minutes in real time](docs/images/demo-norway-oil.png)](https://youtu.be/gminFSzWHCo)
 
