@@ -96,7 +96,7 @@ One model grows from a first-year PhD exercise into an independently validated l
 
 `/build-hank` proposes a design and a calibration with a source for each value, and stops for approval before building. The household block (endogenous grid method, Rouwenhorst income process) is tested against permanent-income and representative-agent limits, and the sequence-space Jacobians against finite differences. The video then compares monetary-shock responses in HANK and a RANK benchmark, decomposes them into direct and indirect effects (the direct effect is 91% of the impact response in RANK and about 1% in HANK), and reports the distribution of marginal propensities to consume. A target that could not be checked is reported as "not assessed". The model is not independently validated in the video.
 
-### Full run in real time: a draft oil-shock model for Norway (73 minutes)
+### Full run in real time: a draft oil-shock model (73 minutes)
 
 *A real test run in the Claude desktop app, recorded in one take with no sound or narration: about 73 minutes from opening the repository to a saved, independently reviewed draft model and results report.*
 
