@@ -1,5 +1,5 @@
 {
-  "_about": "Languages and software used for economic models, for /translate-code and tools/translate.py. kind: statistical, numerical, model, optimization, bayesian, legacy, spreadsheet, database. source: the studio reads and translates from it. target: the studio translates to it. toolchain: the name in studio-config.yaml toolchains.approved that covers it (null if none). run: how a program is run in batch. pitfalls: semantics that most often change results when code moves to another language.",
+  "_about": "Languages and software used for economic models, for /translate-code and tools/translate.py. kind: statistical, numerical, model, simulation, optimization, bayesian, legacy, spreadsheet, database. source: the studio reads and translates from it. target: the studio translates to it. toolchain: the name in studio-config.yaml toolchains.approved that covers it (null if none). run: how a program is run in batch. pitfalls: semantics that most often change results when code moves to another language.",
   "languages": [
     {
       "id": "python", "name": "Python (NumPy, pandas, SciPy, statsmodels, linearmodels)", "kind": "numerical",
@@ -361,6 +361,383 @@
         "Row order is not defined without ORDER BY.",
         "Integer division truncates in some dialects; AVG and SUM ignore NULLs.",
         "Dialects (PostgreSQL, SQL Server, Oracle, SQLite) differ in functions and date handling."
+      ]
+    },
+    {
+      "id": "netlogo", "name": "NetLogo (agent-based models)", "kind": "simulation",
+      "extensions": [".nlogo", ".nlogox", ".nls"], "source": true, "target": true, "toolchain": null,
+      "run": "NetLogo_Console --headless --model model.nlogo --experiment name", "tests": "BehaviorSpace runs: distributions of outcomes over many seeds, never single runs",
+      "pitfalls": [
+        "ask visits the agents of an agentset in a new random order on every call, so results depend on the random stream; set random-seed and compare distributions over many runs.",
+        "Agents updated inside ask see the changes already made by earlier agents in the same tick (asynchronous updating); a synchronous target must buffer the new state.",
+        "The world wraps at its edges by default (a torus), which changes neighbourhoods at the borders; patch coordinates are integers at patch centres.",
+        "BehaviorSpace experiments (repetitions, metrics, when they are recorded) are stored in the model file and are part of the results.",
+        "All numbers are double precision; there is no integer type."
+      ]
+    },
+    {
+      "id": "mesa", "name": "Mesa (agent-based models in Python)", "kind": "simulation",
+      "extensions": [".py"], "source": true, "target": true, "toolchain": "python",
+      "run": "python run.py", "tests": "pytest; distributions of outcomes over many seeds, never single runs",
+      "pitfalls": [
+        "The order in which agents act (random, staged or simultaneous activation) changes results; Mesa 3 replaced the schedulers with AgentSet methods such as shuffle_do.",
+        "The model's generator (self.random) is separate from NumPy's; seed both, or runs do not repeat.",
+        "SingleGrid allows one agent per cell and MultiGrid several; torus=True wraps the edges.",
+        "The DataCollector records at the moment collect() is called; moving the call within step changes what is recorded."
+      ]
+    },
+    {
+      "id": "repast", "name": "Repast (Repast Simphony in Java, Repast4Py)", "kind": "simulation",
+      "extensions": [".java", ".groovy"], "source": true, "target": false, "toolchain": null,
+      "run": "the Repast Simphony runtime or batch runner; mpirun for Repast4Py", "tests": "distributions of outcomes over many seeds, never single runs",
+      "pitfalls": [
+        "Actions scheduled for the same tick run in the order of their priority, and otherwise in random order.",
+        "Repast4Py runs on several processes with MPI; agents move between processes, and results can depend on the number of ranks.",
+        "Parameters come from the parameters file or the batch run settings, not only from the code."
+      ]
+    },
+    {
+      "id": "mason", "name": "MASON (agent-based models in Java)", "kind": "simulation",
+      "extensions": [".java"], "source": true, "target": false, "toolchain": null,
+      "run": "java with the MASON library", "tests": "distributions of outcomes over many seeds, never single runs",
+      "pitfalls": [
+        "Agents scheduled for the same time step run in random order unless they are given ordering values.",
+        "MASON's generator (MersenneTwisterFast) is seeded in the SimState; any java.util.Random elsewhere is a second, unseeded stream.",
+        "An agent that is removed from the model keeps acting unless the Stoppable returned by scheduleRepeating is stopped."
+      ]
+    },
+    {
+      "id": "anylogic", "name": "AnyLogic (agent-based, system-dynamics and discrete-event models)", "kind": "simulation",
+      "extensions": [".alp", ".alpx"], "source": true, "target": false, "toolchain": null,
+      "run": "the AnyLogic experiment (GUI or exported standalone model)", "tests": "distributions of outcomes over many seeds, never single runs; stock trajectories at the same output times",
+      "pitfalls": [
+        "Much of the logic sits in Java code inside the model file (actions, functions, event handlers), not only in the diagrams.",
+        "Stocks and flows are integrated with the numerical method and time step set in the experiment, which change results.",
+        "The random seed (fixed or random), the model time unit and the start date are experiment settings."
+      ]
+    },
+    {
+      "id": "vensim", "name": "Vensim (system dynamics)", "kind": "simulation",
+      "extensions": [".mdl", ".vpm", ".vpmx"], "source": true, "target": true, "toolchain": null,
+      "run": "Vensim (command scripts in DSS) or PySD in Python", "tests": "stock and flow trajectories at the same output times",
+      "pitfalls": [
+        "TIME STEP and the integration method (Euler by default, or Runge-Kutta) are model settings that change every trajectory.",
+        "With Euler and a large time step, delays and smooths (DELAY1, DELAY3, SMOOTH) differ visibly from their exact solutions.",
+        "Built-in functions (PULSE, STEP, RAMP, lookup tables) have exact definitions; lookups hold their end values outside the table by default.",
+        "Units are only checked on request; a units error does not stop a simulation.",
+        "Subscripts (arrays) and macros must be expanded before translation."
+      ]
+    },
+    {
+      "id": "stella", "name": "Stella and iThink (system dynamics)", "kind": "simulation",
+      "extensions": [".stmx", ".itmx", ".stm", ".itm"], "source": true, "target": false, "toolchain": null,
+      "run": "Stella Architect (GUI or isee's command-line runner)", "tests": "stock and flow trajectories at the same output times",
+      "pitfalls": [
+        "The model file is XMILE (XML); equations, DT and the integration method (Euler, RK2, RK4) are stored in it.",
+        "Stocks can be non-negative and flows uniflows (one direction only): the software cuts outflows to keep a stock at zero, which a plain integration in another language does not do.",
+        "Built-ins such as DELAY, SMTH1, conveyors and ovens have their own semantics."
+      ]
+    },
+    {
+      "id": "powersim", "name": "Powersim Studio (system dynamics)", "kind": "simulation",
+      "extensions": [".sip"], "source": true, "target": false, "toolchain": null,
+      "run": "Powersim Studio", "tests": "stock and flow trajectories at the same output times",
+      "pitfalls": [
+        "Every quantity carries a unit and mismatched units stop the simulation; units must be carried over or checked by hand.",
+        "The time step, the integration method and the simulation calendar are project settings.",
+        "Arrays (dimensions) and the built-in delay functions need explicit translation."
+      ]
+    },
+    {
+      "id": "modelica", "name": "Modelica (equation-based models: OpenModelica, Dymola)", "kind": "simulation",
+      "extensions": [".mo"], "source": true, "target": true, "toolchain": null,
+      "run": "omc with a simulation script, or Dymola", "tests": "trajectories at the same output points",
+      "pitfalls": [
+        "Models are acausal equations and the tool decides the order of solution; a procedural target must choose the causal form explicitly.",
+        "The solver, its tolerance and the output interval are simulation settings that change results.",
+        "Events (when clauses, if on time or state) re-initialize the solution; a fixed-step translation can miss events between steps.",
+        "Start values and initial equations (fixed=true or false) decide the initial state."
+      ]
+    },
+    {
+      "id": "mpsge", "name": "MPSGE (general-equilibrium models inside GAMS)", "kind": "model",
+      "extensions": [".gms"], "source": true, "target": true, "toolchain": "gams",
+      "run": "gams model.gms (with the PATH solver)", "tests": "benchmark replication (zero shock, ITERLIM=0) and model status checks",
+      "pitfalls": [
+        "The model is written as production and demand blocks ($PROD, $DEMAND, $REPORT) and MPSGE generates the equations; a target in another tool must write out the zero-profit, market-clearing and income-balance conditions.",
+        "Elasticities on $PROD blocks (s:, t: and nests) define the CES and CET structure; an elasticity that is left out is zero (Leontief).",
+        "One price is fixed as the numeraire; all results are relative prices.",
+        "Taxes (A: and T: fields) and endogenous taxes ($CONSTRAINT, N: fields) enter the income balance.",
+        "The benchmark must reproduce itself: run the model with ITERLIM = 0 and check that it solves before any shock."
+      ]
+    },
+    {
+      "id": "gecon", "name": "gEcon (DSGE and CGE models in R)", "kind": "model",
+      "extensions": [".gcn"], "source": true, "target": true, "toolchain": "r",
+      "run": "Rscript run.R (gEcon::make_model, steady_state, solve_pert)", "tests": "steady state, solution and impulse responses",
+      "pitfalls": [
+        "Models are written as optimization problems of each agent (controls, objective, constraints); gEcon derives the first-order conditions, which a target in another tool must write out.",
+        "Lagrange multipliers are created automatically and named after their constraints.",
+        "Calibration equations (the -> notation) make parameters endogenous in the steady state.",
+        "The steady state is found numerically from initial values; another starting point can find another solution or fail."
+      ]
+    },
+    {
+      "id": "dolo", "name": "Dolo (models in YAML, solved in Python)", "kind": "model",
+      "extensions": [".yaml", ".yml"], "source": true, "target": true, "toolchain": "python",
+      "run": "python run.py (dolo.yaml_import and a solution method)", "tests": "decision rules on a grid, simulations and impulse responses",
+      "pitfalls": [
+        "Equations are grouped by type (transition, arbitrage and others), and the timing of each variable follows Dolo's conventions for that type.",
+        "Complementarity conditions on arbitrage equations (bounds after ⟂) define occasionally binding constraints.",
+        "The exogenous process and its discretization are part of the solution, not only of the model.",
+        "Time iteration and value function iteration can give different decision rules on a coarse grid."
+      ]
+    },
+    {
+      "id": "mmb", "name": "Macroeconomic Model Data Base (MMB, Dynare models)", "kind": "model",
+      "extensions": [".mod"], "source": true, "target": false, "toolchain": "matlab-dynare",
+      "run": "MATLAB or Octave with Dynare, through the MMB scripts", "tests": "impulse responses and moments under common policy rules",
+      "pitfalls": [
+        "Each model is a Dynare file with MMB's common variables and policy-rule block added; the original paper's own rule is switched off by MMB's settings.",
+        "The common variables (interest rate, inflation, output gap) are defined by MMB (annualized or quarterly, deviations), not always as in the original paper.",
+        "Replication is against the published figures; known differences are documented with each model."
+      ]
+    },
+    {
+      "id": "dsge-toolkits", "name": "MATLAB DSGE toolkits (Uhlig's toolkit, Sims' gensys, YADA)", "kind": "model",
+      "extensions": [".m"], "source": true, "target": false, "toolchain": "matlab-dynare",
+      "run": "matlab or octave", "tests": "decision rules, impulse responses and moments",
+      "pitfalls": [
+        "Uhlig's toolkit needs the log-linearized model in matrix form (AA to NN); the linearization is done by hand and is a frequent source of errors.",
+        "gensys takes the model as Gamma0 y(t) = Gamma1 y(t-1) + C + Psi z(t) + Pi eta(t); the expectational errors must be set up explicitly and the existence and uniqueness flags (eu) checked.",
+        "YADA uses its own model, prior and data files and its own estimation settings, which must all be carried over.",
+        "The timing of stock variables (end or start of period) differs between toolkits and Dynare."
+      ]
+    },
+    {
+      "id": "pyomo", "name": "Pyomo (optimization models in Python)", "kind": "optimization",
+      "extensions": [".py"], "source": true, "target": true, "toolchain": "python",
+      "run": "python run.py (with a solver such as IPOPT, CBC, HiGHS or Gurobi)", "tests": "objective, solution values and solver status",
+      "pitfalls": [
+        "The code only builds the model; the solver and its options are chosen at solve time and change results.",
+        "Variables are free unless bounds or a domain (NonNegativeReals and others) are given.",
+        "An AbstractModel needs a data file to create an instance; a ConcreteModel holds its data directly.",
+        "Check the termination condition after every solve; a failed solve can leave values in the variables."
+      ]
+    },
+    {
+      "id": "jump", "name": "JuMP (optimization models in Julia)", "kind": "optimization",
+      "extensions": [".jl"], "source": true, "target": true, "toolchain": "julia",
+      "run": "julia run.jl", "tests": "objective, solution values and termination status",
+      "pitfalls": [
+        "The solver is attached to the model (Model(Ipopt.Optimizer)); solver options and versions change results.",
+        "Check termination_status and primal_status after optimize!; values can be read even when the solve failed.",
+        "Before JuMP 1.15, nonlinear terms needed @NLobjective and @NLconstraint; newer versions accept them in the plain macros.",
+        "Variables are free unless bounds are given."
+      ]
+    },
+    {
+      "id": "gmpl", "name": "GNU MathProg (GMPL, solved by GLPK)", "kind": "optimization",
+      "extensions": [".mod", ".dat"], "source": true, "target": true, "toolchain": null,
+      "run": "glpsol -m model.mod -d data.dat", "tests": "objective and solution values",
+      "pitfalls": [
+        "MathProg is a subset of AMPL; AMPL features outside it, including nonlinear models, do not run in GLPK.",
+        "GLPK solves linear and mixed-integer problems only.",
+        "Data can sit in the model file after data; or in separate .dat files.",
+        "Integer problems stop at the MIP gap tolerance, so the solution can differ from another solver's."
+      ]
+    },
+    {
+      "id": "opl", "name": "IBM ILOG OPL (CPLEX Optimization Studio)", "kind": "optimization",
+      "extensions": [".mod", ".dat", ".ops"], "source": true, "target": false, "toolchain": null,
+      "run": "oplrun model.mod data.dat", "tests": "objective and solution values",
+      "pitfalls": [
+        "Decision variables are declared with dvar; dvar float+ is non-negative, while plain dvar float is free.",
+        "Data come from .dat files or from spreadsheets and databases named in them.",
+        "Settings files (.ops) hold CPLEX parameters that change results; script blocks (execute, main) run around the solve."
+      ]
+    },
+    {
+      "id": "mosel", "name": "FICO Xpress Mosel", "kind": "optimization",
+      "extensions": [".mos"], "source": true, "target": false, "toolchain": null,
+      "run": "mosel run model.mos", "tests": "objective, solution values and problem status",
+      "pitfalls": [
+        "Decision variables (mpvar) are non-negative by default; free variables need is_free.",
+        "Solver parameters (setparam) and the Xpress version change results; check the problem status after every solve.",
+        "Data are read with initializations blocks from text, spreadsheet or database files."
+      ]
+    },
+    {
+      "id": "aimms", "name": "AIMMS", "kind": "optimization",
+      "extensions": [".aimms", ".ams", ".aim"], "source": true, "target": false, "toolchain": null,
+      "run": "AIMMS (GUI or command-line run of a procedure)", "tests": "objective, solution values and solver status",
+      "pitfalls": [
+        "The model lives in a project tree (sections, identifiers, procedures, data cases), all of which must be exported.",
+        "Units of measurement on identifiers scale values when unit conversion is active.",
+        "The solver and its options are set in the project and change results."
+      ]
+    },
+    {
+      "id": "lingo", "name": "LINGO and LINDO", "kind": "optimization",
+      "extensions": [".lg4", ".lng", ".ltx"], "source": true, "target": false, "toolchain": null,
+      "run": "LINGO (GUI or command-line runlingo)", "tests": "objective and solution values",
+      "pitfalls": [
+        "Variables are non-negative by default; @FREE makes one free and @BND sets bounds.",
+        "SETS: and DATA: sections can read from spreadsheets (@OLE) and text files.",
+        "The default nonlinear solver finds a local optimum; the global solver and multistart are options."
+      ]
+    },
+    {
+      "id": "minizinc", "name": "MiniZinc (constraint models)", "kind": "optimization",
+      "extensions": [".mzn", ".dzn"], "source": true, "target": true, "toolchain": null,
+      "run": "minizinc --solver <name> model.mzn data.dzn", "tests": "objective value and a check of every constraint",
+      "pitfalls": [
+        "The model is solved by the chosen back end (Gecode, Chuffed, OR-Tools, a MIP solver); with several optimal solutions, back ends can return different ones.",
+        "Most back ends need bounds on integer variables; floats are not supported by every back end.",
+        "Only what the output item prints is reported."
+      ]
+    },
+    {
+      "id": "x13", "name": "X-13ARIMA-SEATS (seasonal adjustment)", "kind": "statistical",
+      "extensions": [".spc", ".mta"], "source": true, "target": true, "toolchain": null,
+      "run": "x13as spec", "tests": "the adjusted series, the chosen ARIMA model and the outliers",
+      "pitfalls": [
+        "Automatic model selection and outlier detection can choose another ARIMA model or other outliers when data or versions change; fix the model to compare.",
+        "X-11 and SEATS adjustments differ; the spec says which one is used.",
+        "Trading-day, holiday and Easter regressors depend on the calendar and on their windows.",
+        "Each new observation revises past adjusted values.",
+        "Front ends (the R seasonal package, EViews, SAS PROC X13) run the same program but can pass different defaults."
+      ]
+    },
+    {
+      "id": "jdemetra", "name": "JDemetra+ and TRAMO-SEATS (seasonal adjustment)", "kind": "statistical",
+      "extensions": [".xml"], "source": true, "target": false, "toolchain": null,
+      "run": "JDemetra+ (GUI or the cruncher), or the rjd3 packages in R", "tests": "the adjusted series, the chosen ARIMA model and the outliers",
+      "pitfalls": [
+        "A specification name (RSA0 to RSA5, X13 or TRAMO-SEATS presets) stands for a whole set of automatic modeling options.",
+        "Versions 2 and 3 can give slightly different results for the same specification.",
+        "National calendars are defined in the workspace and must be carried over.",
+        "Each new observation revises past adjusted values."
+      ]
+    },
+    {
+      "id": "pcgive", "name": "PcGive and OxMetrics batch files", "kind": "statistical",
+      "extensions": [".fl"], "source": true, "target": false, "toolchain": null,
+      "run": "OxMetrics batch run", "tests": "coefficients, standard errors and the selected model",
+      "pitfalls": [
+        "Autometrics selection depends on the target size, the general model and the outlier settings (impulse and step indicator saturation); another version can select another model.",
+        "Batch files run Ox code underneath; data come from .in7/.bn7 or spreadsheet files.",
+        "Diagnostic tests and their small-sample corrections can differ from other packages."
+      ]
+    },
+    {
+      "id": "microfit", "name": "Microfit", "kind": "statistical",
+      "extensions": [".equ", ".fit"], "source": true, "target": false, "toolchain": null,
+      "run": "Microfit (menu-driven)", "tests": "coefficients, standard errors and test statistics",
+      "pitfalls": [
+        "Mostly menu-driven: the steps must be rebuilt from saved equation and command files or from the output, which records the options.",
+        "ARDL bounds tests and lag selection (by AIC or SBC) depend on the maximum lag chosen.",
+        "Some test statistics use small-sample corrections that differ from other packages."
+      ]
+    },
+    {
+      "id": "jmulti", "name": "JMulTi", "kind": "statistical",
+      "extensions": [".dat"], "source": true, "target": false, "toolchain": null,
+      "run": "JMulTi (menu-driven)", "tests": "coefficients, impulse responses and their intervals",
+      "pitfalls": [
+        "Menu-driven with no script: the analysis must be rebuilt from the output, with every setting recorded.",
+        "VAR and VECM lag orders, deterministic terms and the cointegration rank are chosen in dialogs.",
+        "Bootstrap intervals for impulse responses (Hall, Efron) depend on the number of replications and the seed."
+      ]
+    },
+    {
+      "id": "shazam", "name": "SHAZAM", "kind": "statistical",
+      "extensions": [".sha"], "source": true, "target": false, "toolchain": null,
+      "run": "shazam < program.sha", "tests": "coefficients, standard errors and test statistics",
+      "pitfalls": [
+        "SAMPLE stays in effect until it is changed.",
+        "Options on estimation commands (for example robust covariance) change the standard errors and must be carried over.",
+        "Defaults changed between versions; record the version used."
+      ]
+    },
+    {
+      "id": "pymc", "name": "PyMC (Bayesian models in Python)", "kind": "bayesian",
+      "extensions": [".py"], "source": true, "target": true, "toolchain": "python",
+      "run": "python run.py", "tests": "posterior summaries within Monte Carlo error",
+      "pitfalls": [
+        "Distributions take sigma (standard deviation) or tau (precision); BUGS-style code uses the precision.",
+        "The default sampler is NUTS with automatic tuning; draws, tune, chains and target_accept change results.",
+        "PyMC3 ran on Theano and current PyMC on PyTensor; the API changed, and pm.sample returns InferenceData.",
+        "A seed reproduces draws only with the same versions; compare posterior summaries, never draws."
+      ]
+    },
+    {
+      "id": "numpyro", "name": "NumPyro (Bayesian models in JAX)", "kind": "bayesian",
+      "extensions": [".py"], "source": true, "target": true, "toolchain": "python",
+      "run": "python run.py", "tests": "posterior summaries within Monte Carlo error",
+      "pitfalls": [
+        "Random numbers come from explicit JAX keys (random.PRNGKey), not from a global seed.",
+        "JAX uses 32-bit floats unless numpyro.enable_x64() is called, which can change results for badly scaled models.",
+        "Models are traced by JAX: Python control flow on sampled values does not work inside a model.",
+        "Normal(loc, scale) takes the standard deviation."
+      ]
+    },
+    {
+      "id": "turing", "name": "Turing.jl (Bayesian models in Julia)", "kind": "bayesian",
+      "extensions": [".jl"], "source": true, "target": true, "toolchain": "julia",
+      "run": "julia run.jl", "tests": "posterior summaries within Monte Carlo error",
+      "pitfalls": [
+        "Normal(μ, σ) takes the standard deviation (Distributions.jl).",
+        "The sampler is chosen at each call (NUTS, HMC, Gibbs, MH), with its adaptation steps and target acceptance.",
+        "The automatic-differentiation back end affects speed and sometimes whether sampling works.",
+        "Compare posterior summaries within Monte Carlo error, never draws."
+      ]
+    },
+    {
+      "id": "minitab", "name": "Minitab (macros and session commands)", "kind": "statistical",
+      "extensions": [".mac", ".mtb"], "source": true, "target": false, "toolchain": null,
+      "run": "Minitab (exec or macro run)", "tests": "statistics and test results",
+      "pitfalls": [
+        "Much of the work is done in menus; the session commands in the history are the reproducible part.",
+        "Columns are referred to by number (C1, C2) or name, so a macro can depend on the worksheet layout.",
+        "Defaults such as the quartile definition and confidence levels can differ from other packages."
+      ]
+    },
+    {
+      "id": "jmp", "name": "JMP (JSL scripts)", "kind": "statistical",
+      "extensions": [".jsl", ".jmp"], "source": true, "target": false, "toolchain": null,
+      "run": "JMP (run script)", "tests": "statistics, coefficients and standard errors",
+      "pitfalls": [
+        "Platform launches (Fit Model, Distribution and others) carry their options in the script; options that are left out take JMP's defaults, which change between versions.",
+        "Nominal variables use effect (sum-to-zero) coding in Fit Model, not indicator coding, so their coefficients differ from R and Stata.",
+        "Column properties (value order, coding, missing value codes) change how a column enters models."
+      ]
+    },
+    {
+      "id": "statistica", "name": "Statistica (SVB macros)", "kind": "statistical",
+      "extensions": [".svb"], "source": true, "target": false, "toolchain": null,
+      "run": "Statistica (macro run)", "tests": "statistics, coefficients and standard errors",
+      "pitfalls": [
+        "Analyses are often run from menus; recorded SVB macros are the reproducible part.",
+        "Missing values are stored with a missing-data code per variable, which must be carried over.",
+        "Options such as casewise or pairwise deletion of missing data change results."
+      ]
+    },
+    {
+      "id": "cozy", "name": "Cozy (functional matrix language for econometrics)", "kind": "numerical",
+      "extensions": [".cz"], "source": true, "target": true, "toolchain": null,
+      "run": "cozy script.cz, or the WebAssembly build in a browser", "tests": "values written with writecsv, compared cell by cell",
+      "pitfalls": [
+        "New language, not in AI models' training data: translate from its manual (MANUAL.md, PACKAGES.md), not from memory, and run every construct.",
+        "Octave-like syntax, but let binds a name and a plain name = value assigns to an existing one; values are immutable, and indexed assignment cannot grow an array.",
+        "Strict types: Bool is not a number (1 == true is an error), and a scalar is not a 1x1 array.",
+        "Only scalars broadcast: two arrays in an elementwise operation must have the same shape (a column minus a row is an error, not a table as in NumPy and Octave); use repmat.",
+        "reshape is row-major, unlike Octave, MATLAB, R, Julia and Fortran.",
+        "' is the conjugate transpose and .' the plain one; * is the matrix product and .* elementwise.",
+        "var and std divide by N-1; quantile interpolates linearly (NumPy's default), unlike Stata's and Octave's definitions.",
+        "Objectives for the optim and autodiff packages must work on dual numbers (elementwise operations, *, reductions); \\, eig and other dense kernels reject dual numbers.",
+        "nan propagates through min, max, median and quantile; pass \"omit\" to skip missing values.",
+        "nlmin (NLopt) exists only in builds linked with NLopt; the optim package (minimize, maximize, minimize_con) is pure Cozy and always available."
       ]
     }
   ],

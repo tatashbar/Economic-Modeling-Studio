@@ -39,15 +39,19 @@ DOC_FILE = os.path.join(ROOT, "docs", "code-translation.md")
 DOC_BEGIN, DOC_END = "<!-- BEGIN GENERATED: languages -->", "<!-- END GENERATED: languages -->"
 
 DATA_EXT = {".csv", ".tsv", ".txt", ".dat", ".xlsx", ".xls", ".dta", ".sas7bdat", ".sav", ".rds", ".rda", ".rdata",
-            ".mat", ".gdx", ".har", ".wf1", ".gdt", ".parquet", ".feather", ".json", ".xml", ".h5", ".npy", ".npz",
+            ".mat", ".gdx", ".har", ".wf1", ".gdt", ".fit", ".jmp", ".parquet", ".feather", ".json", ".xml", ".h5", ".npy", ".npz",
             ".pkl", ".db", ".sqlite", ".prn"}
 SKIP_DIRS = {".git", "__pycache__", ".ipynb_checkpoints", ".venv", "node_modules", ".Rproj.user", "renv"}
 TARGET_EXT = {"python": ".py", "r": ".R", "julia": ".jl", "matlab": ".m", "octave": ".m", "dynare": ".mod",
               "stata": ".do", "eviews": ".prg", "sas": ".sas", "gams": ".gms", "gempack": ".tab", "fortran": ".f90",
-              "c": ".cpp", "stan": ".stan", "sql": ".sql", "gretl": ".inp", "iris": ".model"}
+              "c": ".cpp", "stan": ".stan", "sql": ".sql", "gretl": ".inp", "iris": ".model",
+              "netlogo": ".nlogo", "mesa": ".py", "vensim": ".mdl", "modelica": ".mo", "mpsge": ".gms", "gecon": ".gcn",
+              "dolo": ".yaml", "pyomo": ".py", "jump": ".jl", "gmpl": ".mod", "minizinc": ".mzn", "x13": ".spc",
+              "pymc": ".py", "numpyro": ".py", "turing": ".jl", "cozy": ".cz"}
 AGENT_BY_KIND = {"statistical": "statistical-code-translation-specialist",
                  "model": "model-code-translation-specialist", "optimization": "model-code-translation-specialist",
-                 "numerical": "model-code-translation-specialist", "bayesian": "statistical-code-translation-specialist",
+                 "numerical": "model-code-translation-specialist", "simulation": "model-code-translation-specialist",
+                 "bayesian": "statistical-code-translation-specialist",
                  "legacy": "legacy-code-translation-specialist", "spreadsheet": "legacy-code-translation-specialist",
                  "database": "legacy-code-translation-specialist"}
 EXECUTABLES = {"python": ["python", "python3"], "r": ["Rscript"], "stata": ["stata-mp", "stata-se", "stata", "StataMP-64", "StataSE-64"],
@@ -55,12 +59,20 @@ EXECUTABLES = {"python": ["python", "python3"], "r": ["Rscript"], "stata": ["sta
                "julia": ["julia"], "eviews": ["EViews", "EViews13", "EViews12"], "sas": ["sas"], "gams": ["gams"],
                "gempack": ["tablo"], "fortran": ["gfortran", "ifort", "ifx"], "c": ["gcc", "g++", "clang", "cl"],
                "cobol": ["cobc"], "gretl": ["gretlcli"], "stan": ["stanc"], "sql": ["sqlite3", "psql"], "ox": ["oxl"],
-               "scilab": ["scilab-cli"], "mathematica": ["wolframscript"], "gauss": ["tgauss"]}
+               "scilab": ["scilab-cli"], "mathematica": ["wolframscript"], "gauss": ["tgauss"],
+               "netlogo": ["NetLogo_Console", "netlogo-headless.sh"], "mesa": ["python", "python3"], "modelica": ["omc"],
+               "mpsge": ["gams"], "gecon": ["Rscript"], "dolo": ["python", "python3"], "pyomo": ["python", "python3"],
+               "jump": ["julia"], "gmpl": ["glpsol"], "minizinc": ["minizinc"], "x13": ["x13as"], "pymc": ["python", "python3"],
+               "numpyro": ["python", "python3"], "turing": ["julia"], "cozy": ["cozy"], "opl": ["oplrun"], "mosel": ["mosel"]}
 COMMENT = {"python": ["#"], "r": ["#"], "julia": ["#"], "stata": ["*", "//"], "matlab": ["%"], "octave": ["%", "#"],
            "dynare": ["//", "%"], "iris": ["%", "//"], "eviews": ["'"], "sas": ["*"], "gauss": ["//", "@"],
            "gams": ["*"], "gempack": ["!"], "fortran": ["!", "c ", "C ", "*"], "c": ["//"], "cobol": ["*"],
            "sql": ["--"], "stan": ["//"], "gretl": ["#"], "ox": ["//"], "excel": ["'"], "scilab": ["//"],
-           "mathematica": ["(*"], "rats": ["*"], "tsp": ["?"], "spss": ["*"]}
+           "mathematica": ["(*"], "rats": ["*"], "tsp": ["?"], "spss": ["*"],
+           "netlogo": [";"], "mesa": ["#"], "pyomo": ["#"], "pymc": ["#"], "numpyro": ["#"], "dolo": ["#"], "jump": ["#"],
+           "turing": ["#"], "modelica": ["//"], "mpsge": ["*"], "gecon": ["#"], "gmpl": ["#"], "minizinc": ["%"],
+           "x13": ["#"], "cozy": ["#", "%"], "opl": ["//"], "mosel": ["!"], "lingo": ["!"], "jmp": ["//"], "minitab": ["#"],
+           "statistica": ["'"], "pcgive": ["//"], "repast": ["//"], "mason": ["//"]}
 
 # risky constructs: (language or '*', label, regex)
 FLAGS = [
@@ -109,6 +121,16 @@ FLAGS = [
     ("gempack", "linearized percentage-change equations", r"^\s*equation\b"),
     ("excel", "VBA Round (half to even)", r"\bRound\s*\("),
     ("gauss", "global variables changed inside procedures", r"^\s*clearg\b|^\s*declare\b"),
+    ("netlogo", "ask (agents act in a new random order each time)", r"\bask\b"),
+    ("netlogo", "random numbers (set random-seed, compare distributions)", r"\brandom(?:-float|-normal|-poisson|-exponential)?\b"),
+    ("mesa", "agent activation order", r"shuffle_do|RandomActivation|StagedActivation|SimultaneousActivation"),
+    ("vensim", "delays and smooths (sensitive to TIME STEP)", r"\b(?:DELAY1|DELAY3|DELAY FIXED|SMOOTH3?|SMOOTHI)\b"),
+    ("mpsge", "$PROD blocks (CES nests and elasticities)", r"^\s*\$PROD:"),
+    ("pyomo", "solve (check the termination condition)", r"\.solve\s*\("),
+    ("jump", "optimize! (check termination_status)", r"\boptimize!\s*\("),
+    ("x13", "automatic model and outlier selection", r"\bautomdl\b|\boutlier\b"),
+    ("cozy", "reshape (row-major)", r"\breshape\s*\("),
+    ("cozy", "nlmin (needs a build linked with NLopt)", r"\bnlmin\s*\("),
 ]
 CALL_PATTERNS = {
     "stata": r"^\s*(?:do|run|include)\s+\"?([^\"\s,]+)",
@@ -138,6 +160,14 @@ PACKAGE_PATTERNS = {
     "julia": r"^\s*(?:using|import)\s+(\w+)",
     "fortran": r"^\s*use\s+(\w+)",
 }
+for _host, _libs in (("python", ("mesa", "pyomo", "pymc", "numpyro")), ("julia", ("jump", "turing"))):
+    for _l in _libs:
+        PACKAGE_PATTERNS[_l] = PACKAGE_PATTERNS[_host]
+        if _host in STEM_CALLS:
+            STEM_CALLS[_l] = STEM_CALLS[_host]
+        if _host in CALL_PATTERNS:
+            CALL_PATTERNS[_l] = CALL_PATTERNS[_host]
+
 WRITE_WORDS = re.compile(r"\b(?:save|saveold|export|outsheet|outfile|putexcel|esttab|estout|graph\s+export|write\w*|to_csv|to_excel|to_parquet|"
                          r"savefig|ggsave|saveRDS|wfsave|execute_unload|unload|fprintf|dlmwrite|csvwrite|xlswrite|writetable|"
                          r"sink|dump|open\s*\([^)]*['\"][wa]['\"])\b", re.I)
@@ -189,14 +219,38 @@ def detect(path, text=None):
     ext = os.path.splitext(path)[1].lower()
     if ext in (".xlsx", ".xls"):
         return None  # data, unless it has macros (.xlsm, .xlsb)
-    if ext in (".dta", ".sas7bdat", ".sav", ".mat", ".gdx", ".har", ".wf1", ".gdt", ".dat"):
+    if ext in (".dta", ".sas7bdat", ".sav", ".mat", ".gdx", ".har", ".wf1", ".gdt", ".dat", ".fit", ".jmp"):
         return None
     cands = ext_map().get(ext, [])
     if not cands:
         return None
-    if len(cands) == 1 and ext not in (".m", ".inc", ".src"):
+    if len(cands) == 1 and ext not in (".m", ".inc", ".src", ".yaml", ".yml", ".xml", ".java", ".groovy"):
         return cands[0]
     t = text if text is not None else read_text(path)[:20000]
+    if ext == ".py":
+        for lang, pat in (("pymc", r"^\s*(?:import|from)\s+pymc"), ("numpyro", r"^\s*(?:import|from)\s+numpyro"),
+                          ("pyomo", r"^\s*(?:import|from)\s+pyomo"), ("mesa", r"^\s*(?:import|from)\s+mesa\b")):
+            if re.search(pat, t, re.M):
+                return lang
+        return "python"
+    if ext == ".jl":
+        if re.search(r"^\s*(?:using|import)\s+[^\n]*\bJuMP\b", t, re.M):
+            return "jump"
+        if re.search(r"^\s*(?:using|import)\s+[^\n]*\bTuring\b", t, re.M):
+            return "turing"
+        return "julia"
+    if ext in (".java", ".groovy"):
+        if re.search(r"\bsim\.(?:engine|field|util)\b", t):
+            return "mason"
+        return "repast" if re.search(r"\brepast\b", t, re.I) else None
+    if ext in (".yaml", ".yml"):
+        return "dolo" if re.search(r"^symbols\s*:", t, re.M) and re.search(r"^equations\s*:", t, re.M) else None
+    if ext == ".xml":
+        return "jdemetra" if re.search(r"demetra", t, re.I) else None
+    if ext == ".mdl":
+        return "vensim" if re.search(r"^\s*~", t, re.M) and "|" in t else "iris"
+    if ext == ".gms":
+        return "mpsge" if re.search(r"^\s*\$(?:MODEL|PROD)\s*:", t, re.M | re.I) else "gams"
     if ext == ".m":
         if re.search(r"\(\*|:=\s|\[\[|Module\[", t):
             return "mathematica"
@@ -204,6 +258,8 @@ def detect(path, text=None):
             return "octave"
         return "matlab"
     if ext == ".mod":
+        if re.search(r"^\s*dvar\b", t, re.M):
+            return "opl"
         if re.search(r"^\s*(?:var|varexo|parameters)\b[^;]*;", t, re.M) and re.search(r"^\s*model\s*(?:\(|;)", t, re.M):
             return "dynare"
         if re.search(r"^\s*(?:param|set|subject\s+to|minimize|maximize|s\.t\.)\b", t, re.M):

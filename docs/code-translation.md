@@ -25,8 +25,8 @@ Other commands:
 1. **`source-code-analyst`** reads the source and writes down what each file computes, the state it carries and the defaults it relies on.
 2. **`code-translation-architect`** writes the plan, assigns files in dependency order and integrates the result.
 3. Three translators work in parallel on independent files:
-   - **`statistical-code-translation-specialist`**: Stata, R, Python, SAS, SPSS, EViews, RATS, gretl, LIMDEP, Stan and JAGS
-   - **`model-code-translation-specialist`**: Dynare, IRIS, RISE, MATLAB, Octave, Julia, GAMS, GEMPACK, AMPL, TROLL, C and C++
+   - **`statistical-code-translation-specialist`**: Stata, R, Python, SAS, SPSS, EViews, RATS, gretl, LIMDEP, Minitab, JMP, Statistica, PcGive, Microfit, JMulTi, SHAZAM, X-13ARIMA-SEATS, JDemetra+, Stan, JAGS, PyMC, NumPyro and Turing.jl
+   - **`model-code-translation-specialist`**: Dynare, IRIS, RISE, gEcon, Dolo, MMB, MATLAB DSGE toolkits, MATLAB, Octave, Julia, Cozy, GAMS, MPSGE, GEMPACK, AMPL, Pyomo, JuMP, MathProg, OPL, Mosel, AIMMS, LINGO, MiniZinc, TROLL, C and C++, and agent-based and system-dynamics models (NetLogo, Mesa, Repast, MASON, AnyLogic, Vensim, Stella, Powersim, Modelica)
    - **`legacy-code-translation-specialist`**: COBOL, Fortran, GAUSS, TSP, Excel and VBA, FAME and AREMOS, SQL
 4. **`translation-equivalence-auditor`**, who did not translate anything, compares the outputs and gives the verdict.
 
@@ -100,9 +100,46 @@ The list and the pitfalls of each language live in [`docs/translation/languages.
 | Scilab | numerical | `.sce` `.sci` | yes | - | - |
 | Stan, JAGS and BUGS (Bayesian models) | bayesian | `.stan` `.bug` `.jags` `.odc` | yes | yes | - |
 | SQL | database | `.sql` | yes | yes | - |
+| NetLogo (agent-based models) | simulation | `.nlogo` `.nlogox` `.nls` | yes | yes | - |
+| Mesa (agent-based models in Python) | simulation | `.py` | yes | yes | `python` |
+| Repast (Repast Simphony in Java, Repast4Py) | simulation | `.java` `.groovy` | yes | - | - |
+| MASON (agent-based models in Java) | simulation | `.java` | yes | - | - |
+| AnyLogic (agent-based, system-dynamics and discrete-event models) | simulation | `.alp` `.alpx` | yes | - | - |
+| Vensim (system dynamics) | simulation | `.mdl` `.vpm` `.vpmx` | yes | yes | - |
+| Stella and iThink (system dynamics) | simulation | `.stmx` `.itmx` `.stm` `.itm` | yes | - | - |
+| Powersim Studio (system dynamics) | simulation | `.sip` | yes | - | - |
+| Modelica (equation-based models: OpenModelica, Dymola) | simulation | `.mo` | yes | yes | - |
+| MPSGE (general-equilibrium models inside GAMS) | model | `.gms` | yes | yes | `gams` |
+| gEcon (DSGE and CGE models in R) | model | `.gcn` | yes | yes | `r` |
+| Dolo (models in YAML, solved in Python) | model | `.yaml` `.yml` | yes | yes | `python` |
+| Macroeconomic Model Data Base (MMB, Dynare models) | model | `.mod` | yes | - | `matlab-dynare` |
+| MATLAB DSGE toolkits (Uhlig's toolkit, Sims' gensys, YADA) | model | `.m` | yes | - | `matlab-dynare` |
+| Pyomo (optimization models in Python) | optimization | `.py` | yes | yes | `python` |
+| JuMP (optimization models in Julia) | optimization | `.jl` | yes | yes | `julia` |
+| GNU MathProg (GMPL, solved by GLPK) | optimization | `.mod` `.dat` | yes | yes | - |
+| IBM ILOG OPL (CPLEX Optimization Studio) | optimization | `.mod` `.dat` `.ops` | yes | - | - |
+| FICO Xpress Mosel | optimization | `.mos` | yes | - | - |
+| AIMMS | optimization | `.aimms` `.ams` `.aim` | yes | - | - |
+| LINGO and LINDO | optimization | `.lg4` `.lng` `.ltx` | yes | - | - |
+| MiniZinc (constraint models) | optimization | `.mzn` `.dzn` | yes | yes | - |
+| X-13ARIMA-SEATS (seasonal adjustment) | statistical | `.spc` `.mta` | yes | yes | - |
+| JDemetra+ and TRAMO-SEATS (seasonal adjustment) | statistical | `.xml` | yes | - | - |
+| PcGive and OxMetrics batch files | statistical | `.fl` | yes | - | - |
+| Microfit | statistical | `.equ` `.fit` | yes | - | - |
+| JMulTi | statistical | `.dat` | yes | - | - |
+| SHAZAM | statistical | `.sha` | yes | - | - |
+| PyMC (Bayesian models in Python) | bayesian | `.py` | yes | yes | `python` |
+| NumPyro (Bayesian models in JAX) | bayesian | `.py` | yes | yes | `python` |
+| Turing.jl (Bayesian models in Julia) | bayesian | `.jl` | yes | yes | `julia` |
+| Minitab (macros and session commands) | statistical | `.mac` `.mtb` | yes | - | - |
+| JMP (JSL scripts) | statistical | `.jsl` `.jmp` | yes | - | - |
+| Statistica (SVB macros) | statistical | `.svb` | yes | - | - |
+| Cozy (functional matrix language for econometrics) | numerical | `.cz` | yes | yes | - |
 <!-- END GENERATED: languages -->
 
 "From" means the studio reads and translates code in that language; "To" means it writes code in it. Targets outside the approved toolchains in `studio-config.yaml` need the user's confirmation and their organization's approval.
+
+**A language the AI models have not seen.** Cozy, a functional matrix language for econometrics, is new and not in the models' training data. Its catalog entry tells the translators to work from its manual and to run every construct. As a test, a Python program (OLS with classical and HC1 standard errors, then a Poisson regression fitted by BFGS) was translated to Cozy from the manual alone; all 24 numbers matched the Python outputs within a relative tolerance of 1e-6.
 
 ## What makes translations go wrong
 

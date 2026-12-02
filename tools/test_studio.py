@@ -1614,6 +1614,27 @@ class TestTranslate(unittest.TestCase):
         self.assertEqual(lang["PAYREC.cpy"], "cobol")
         self.assertEqual([d["path"] for d in inv["data_files"]], ["data.csv"])
 
+    def test_detects_languages_that_share_an_extension_by_content(self):
+        cases = {"a.py": ("import pymc as pm\n", "pymc"), "b.py": ("from pyomo.environ import *\n", "pyomo"),
+                 "c.py": ("import mesa\n", "mesa"), "d.py": ("import numpy as np\n", "python"),
+                 "e.jl": ("using JuMP, Ipopt\n", "jump"), "f.jl": ("using Turing\n", "turing"), "g.jl": ("using LinearAlgebra\n", "julia"),
+                 "h.mdl": ("x = 1\n~ units\n~ |\n", "vensim"), "i.mdl": ("!transition-variables\n", "iris"),
+                 "j.gms": ("$ONTEXT\n$MODEL: m\n$PROD:Y s:1\n", "mpsge"), "k.gms": ("sets i;\n", "gams"),
+                 "l.mod": ("dvar float+ x;\n", "opl"), "m.yaml": ("symbols:\n  states: [k]\nequations:\n  transition: k\n", "dolo"),
+                 "n.yaml": ("name: config\n", None), "o.java": ("import sim.engine.*;\n", "mason"), "p.java": ("class A {}\n", None),
+                 "q.cz": ("let a = 1\n", "cozy"), "r.nlogo": ("to go\nend\n", "netlogo"), "s.fit": ("", None)}
+        for name, (text, want) in cases.items():
+            self.assertEqual(self.t.detect(name, text), want, name)
+        langs = self.t.lang_index()
+        self.assertEqual(len(langs), 67)
+        self.assertTrue(any("manual" in p for p in langs["cozy"]["pitfalls"]))
+
+    def test_cozy_worked_example_passes(self):
+        ws = os.path.join(ROOT, "docs", "translation", "examples", "python-to-cozy", "workspace")
+        results, extra = self.t.compare(os.path.join(ws, "reference-outputs"), os.path.join(ws, "translated-outputs"), keys=["term"])
+        self.assertEqual([s for _, s, _ in results], ["PASS"] * 3)
+        self.assertEqual(extra, [])
+
     def test_inventory_finds_calls_data_order_and_risky_constructs(self):
         inv = self.t.inventory(self.src)
         f = {x["path"]: x for x in inv["files"]}
