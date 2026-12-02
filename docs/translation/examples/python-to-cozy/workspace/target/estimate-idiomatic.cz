@@ -1,0 +1,38 @@
+# estimate.cz: Cozy translation of estimate.py, as a Cozy user would write it.
+# Wage growth and job offers: OLS with classical and HC1 standard errors, then a Poisson
+# regression fitted by maximum likelihood with BFGS, standard errors from the inverse Hessian.
+# Referee's revision of the studio's translation: same method, same output files.
+
+load("optim");                                  # minimize: BFGS with exact (dual-number) gradients
+load("autodiff");                               # hess: exact Hessian from hyper-duals
+
+let d = readtable("data/households.csv");       # record of column vectors, named from the header
+let n = length(d.y);
+let X = [ones(n, 1), d.x1, d.x2];
+let y = d.y;
+let c = d.offers;
+let k = size(X)[2];
+
+# 1. OLS
+let b = (X' * X) \ (X' * y);
+let u = y - X * b;
+let XtXi = inv(X' * X);
+let s2 = dot(u, u) / (n - k);
+let se = sqrt(diag(s2 * XtXi));
+let meat = (X .* repmat(u .^ 2, 1, k))' * X;    # only scalars broadcast, hence repmat
+let se_hc1 = sqrt(diag(XtXi * meat * XtXi) * n / (n - k));
+let r2 = 1 - dot(u, u) / sum((y - mean(y)) .^ 2);
+
+# 2. Poisson regression by maximum likelihood (the log(c!) term does not depend on t)
+let negll = fn t -> -sum(c .* (X * t) - exp(X * t));
+let fit = minimize(negll, zeros(k, 1));         # or minimize_newton(negll, zeros(k, 1)): 5 iterations here
+let t = fit.x;
+let se_p = sqrt(diag(inv(hess(negll)(t))));     # no hand-derived Hessian
+
+# outputs: same files, columns and precision as the source
+let g = fn x -> fmt("{:.17g}", x);
+let terms = ["const"; "x1"; "x2"];
+writecsv("output/ols.csv", [["term", "coef", "se", "se_hc1"]; [terms, map(g, b), map(g, se), map(g, se_hc1)]]);
+writecsv("output/poisson.csv", [["term", "coef", "se"]; [terms, map(g, t), map(g, se_p)]]);
+writecsv("output/stats.csv", ["n", "r2", "loglik_kernel"; g(n), g(r2), g(-fit.fx)]);
+print("OLS {} {} {}  Poisson {} {} {}  converged {}", b[1], b[2], b[3], t[1], t[2], t[3], fit.converged)

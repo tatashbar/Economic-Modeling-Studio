@@ -6,7 +6,9 @@ A test of the translation pipeline on a language that AI models have not seen in
 |---|---|
 | `source/` | The source program: `estimate.py` (OLS with classical and HC1 standard errors, then a Poisson regression fitted by maximum likelihood with BFGS) and `make_data.py`, which simulated the data in `source/data/` once |
 | `workspace/plan.md`, `workspace/inventory.md` | The plan and inventory made by `python tools/translate.py plan source --to cozy` |
-| `workspace/target/estimate.cz` | The Cozy translation |
+| `workspace/target/estimate.cz` | The Cozy translation (faithful first pass) |
+| `workspace/target/estimate-idiomatic.cz` | The referee's revision, as a fluent Cozy user would write it |
+| `workspace/review.md` | The referee's findings and the checks made on them |
 | `workspace/reference-outputs/`, `workspace/translated-outputs/` | Outputs of the Python program and of the Cozy program, at full precision |
 | `workspace/equivalence/report.md` | The comparison: **PASS**, 24 of 24 numbers within a relative tolerance of 1e-6 |
 | `workspace/construct-log.md` | Every construct that did not translate one-to-one, and its effect |
@@ -20,4 +22,4 @@ To run the comparison again:
 python tools/translate.py compare docs/translation/examples/python-to-cozy/workspace/reference-outputs docs/translation/examples/python-to-cozy/workspace/translated-outputs --key term
 ```
 
-The Cozy program ran in the WebAssembly build of Cozy 0.1.64. It has not yet been reviewed by a Cozy expert.
+The Cozy program ran in the WebAssembly build of Cozy 0.1.64. Mico Mrkaic, Cozy's author, refereed it on a native build of the same version: it runs as written and reproduces the outputs, and the construct log is accurate, but the first pass found a correct path rather than the idiomatic one (`workspace/review.md`). His revision writes byte-identical outputs. His suggestion, an idiom pass after the comparison passes, is now a step of `/translate-code`.

@@ -738,6 +738,14 @@
         "Objectives for the optim and autodiff packages must work on dual numbers (elementwise operations, *, reductions); \\, eig and other dense kernels reject dual numbers.",
         "nan propagates through min, max, median and quantile; pass \"omit\" to skip missing values.",
         "nlmin (NLopt) exists only in builds linked with NLopt; the optim package (minimize, maximize, minimize_con) is pure Cozy and always available."
+      ],
+      "native": [
+        "Least squares: X \\ y solves an overdetermined system directly, instead of (X' * X) \\ (X' * y).",
+        "Sums of squares: dot(u, u) returns a scalar (u' * u is a 1x1 array); norm(u)^2 also works.",
+        "Derivatives: the autodiff package gives exact gradients and Hessians from dual and hyper-dual numbers, for example hess(f)(x), instead of hand-derived formulas.",
+        "Smooth objectives: minimize_newton in the optim package (true Newton steps with exact derivatives); keep the source's optimizer in the faithful pass and offer this as an option.",
+        "Tables: map(g, v) formats a whole column, so output rows need not be typed out one by one.",
+        "End statements with a semicolon: it changes nothing in a script, and in the REPL it suppresses long outputs."
       ]
     }
   ],

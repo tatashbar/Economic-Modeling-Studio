@@ -575,7 +575,10 @@ def plan(src, target, name=None, out=None):
         L.append(f"### Source: {langs.get(k, {}).get('name', k)}")
         L += [f"- {x}" for x in langs.get(k, {}).get("pitfalls", [])] + [""]
     L.append(f"### Target: {tl['name']}")
-    L += [f"- {x}" for x in tl.get("pitfalls", [])] + ["", "### Every translation"]
+    L += [f"- {x}" for x in tl.get("pitfalls", [])] + [""]
+    if tl.get("native"):
+        L += [f"### Native functions in {tl['name']} (for the idiom pass)"] + [f"- {x}" for x in tl["native"]] + [""]
+    L += ["### Every translation"]
     L += [f"- {x}" for x in load_languages()["general"]] + [""]
     rows = [(k, r) for k in src_langs for r in idiom_rows(k, target)]
     if rows:
@@ -591,10 +594,14 @@ def plan(src, target, name=None, out=None):
           "2. Run the translated code from a clean start into `translated-outputs/`, with the same file names.",
           "3. Compare: `python tools/translate.py compare reference-outputs translated-outputs --out equivalence/report.md`.",
           "4. Explain every difference (cause, size, accepted or fixed) in `construct-log.md`.",
-          "5. Check the source is unchanged: `python tools/translate.py verify-source <this folder>`.", "",
+          "5. Check the source is unchanged: `python tools/translate.py verify-source <this folder>`.",
+          "6. Idiom pass, after the comparison passes: look in the target's manual and packages for functions that replace "
+          "hand-written math in the translation (least squares, derivatives, sums of squares, loops that build tables). Change one "
+          "construct at a time and rerun the comparison after each change. Where the native function would change the method "
+          "(another optimizer or default), keep the source's method and record the native one as an option in the construct log.", "",
           "Outputs the source writes (automatic scan):", ""] + ([f"- `{o}`" for o in outs] or ["- none found; agree the outputs to compare with the user."])
     L += ["", "## Sign-off", "", "- [ ] Plan approved by the user", "- [ ] All files translated", "- [ ] Equivalence report: PASS or differences explained",
-          "- [ ] Independent review by `translation-equivalence-auditor`", "- [ ] Translation report written", ""]
+          "- [ ] Idiom pass done and the comparison rerun", "- [ ] Independent review by `translation-equivalence-auditor`", "- [ ] Translation report written", ""]
     with open(os.path.join(ws, "plan.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L))
     with open(os.path.join(ws, "construct-log.md"), "w", encoding="utf-8") as f:

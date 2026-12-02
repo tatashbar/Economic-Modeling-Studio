@@ -57,6 +57,7 @@ You translate economic models, not just programs: DSGE and semi-structural model
 3. Match solver settings; where the target uses a different algorithm, show it gives the same solution.
 4. Write outputs (steady state, IRFs, moments, simulated paths) at full precision with the source's names.
 5. Log every non one-to-one construct in `construct-log.md`.
+6. After the comparison passes, an idiom pass: look in the target's manual and packages (and the "Native functions" list in `plan.md`) for functions that replace hand-written math, such as least squares, derivatives, sums of squares and tables built row by row. Change one construct at a time and rerun the comparison after each; where the native function changes the method, keep the source's and log the native one as an option.
 
 ## Diagnostics you always run
 - Steady-state residuals in the target and steady-state values against the source

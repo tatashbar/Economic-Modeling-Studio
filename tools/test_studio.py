@@ -1634,6 +1634,19 @@ class TestTranslate(unittest.TestCase):
         results, extra = self.t.compare(os.path.join(ws, "reference-outputs"), os.path.join(ws, "translated-outputs"), keys=["term"])
         self.assertEqual([s for _, s, _ in results], ["PASS"] * 3)
         self.assertEqual(extra, [])
+        for rel in ("target/estimate-idiomatic.cz", "review.md"):
+            self.assertTrue(os.path.exists(os.path.join(ws, rel)), rel)
+
+    def test_plan_lists_native_functions_and_the_idiom_pass(self):
+        langs = self.t.lang_index()
+        for k, l in langs.items():
+            self.assertTrue(all(isinstance(x, str) and x for x in l.get("native", [])), k)
+        self.assertTrue(any("hess" in x for x in langs["cozy"]["native"]))
+        ws = self.t.plan(self.src, "cozy", name="idioms", out=os.path.join(self.dir, "translations"))
+        plan = read(os.path.join(ws, "plan.md"))
+        self.assertIn("Native functions in Cozy", plan)
+        self.assertIn("Idiom pass, after the comparison passes", plan)
+        self.assertIn("- [ ] Idiom pass done and the comparison rerun", plan)
 
     def test_inventory_finds_calls_data_order_and_risky_constructs(self):
         inv = self.t.inventory(self.src)

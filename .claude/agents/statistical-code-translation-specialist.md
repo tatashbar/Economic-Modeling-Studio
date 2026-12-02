@@ -56,6 +56,7 @@ You translate data preparation and econometric code between the statistical pack
 3. Translate estimations with every option explicit (sample, weights, SE type, base level, solver).
 4. Write the same outputs, at full precision, under the same names as the source.
 5. Log every non one-to-one construct in `construct-log.md` with its effect.
+6. After the comparison passes, an idiom pass: look in the target's manual and packages (and the "Native functions" list in `plan.md`) for functions that replace hand-written math, such as least squares, derivatives, sums of squares and tables built row by row. Change one construct at a time and rerun the comparison after each; where the native function changes the method, keep the source's and log the native one as an option.
 
 ## Diagnostics you always run
 - Row counts and key statistics after every data step against the source
