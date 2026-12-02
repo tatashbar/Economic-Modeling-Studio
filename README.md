@@ -21,8 +21,8 @@ A studio for building, estimating, validating and using economic models. **157 s
 See [For AI agents](#for-ai-agents) and [docs/agents.md](docs/agents.md).
 
 ## Contents
-- [How it works](#how-it-works) · [Setup](#setup) · [Quick start](#quick-start) · [Demo videos](#demo-videos) · [Typical uses](#typical-uses) · [Works with your coding agent](#works-with-your-coding-agent) · [For AI agents](#for-ai-agents) · [What it covers](#what-it-covers)
-- [The agents](#the-agents) · [The skills](#the-skills) ([commands](#commands), [workflows](#typical-workflows)) · [Models as lego sets](#models-as-lego-sets) · [Quality controls](#quality-controls) · [Repository layout](#repository-layout)
+- [How it works](#how-it-works) · [Setup](#setup) · [Quick start](#quick-start) · [Demo videos](#demo-videos) · [Typical uses](#typical-uses) · [Works with your coding agent](#works-with-your-coding-agent) · [What it covers](#what-it-covers)
+- [The agents](#the-agents) · [The skills](#the-skills) ([commands](#commands), [workflows](#typical-workflows)) · [For AI agents](#for-ai-agents) · [Models as lego sets](#models-as-lego-sets) · [Quality controls](#quality-controls) · [Repository layout](#repository-layout)
 - [Intended use: public data only](#intended-use-public-data-only) · [Limitations](#limitations) · [Customizing](#customizing) · [Version history](#version-history) · [Acknowledgements](#acknowledgements) · [Disclaimer](#disclaimer)
 
 ## How it works
@@ -192,49 +192,6 @@ The studio is not tied to one assistant. Instructions, commands and rules are pl
 
 Tool conventions change quickly. If a tool moves its folders, update `tools/sync_agents.py` and regenerate.
 
-## For AI agents
-Everything above is built for people: commands, plans in prose and readable reports. The studio also has a machine side, for AI agents that use it directly to build, check and improve models. These can be outside agents: any AI agent or system of agents, built on any model or framework. They use the studio and its agents: the tools, the skills, and the 157 specialists, whose instructions an outside agent can take on for a task (`agents.list`, `agents.get`, `agents.brief`). Many agents can do so at once, with people looking in and steering whenever they want. The full guide is [docs/agents.md](docs/agents.md).
-
-**A language of their own.** `tools/studio_api.py` speaks a compact protocol: JSON messages, single or in batches; findings as stable numbered codes (`[211, "fiscal-debt-rule", "output_gap", "Q", "A"]`: a variable crosses from quarterly to annual without a conversion method); and ready-made fixes the agent sends back unchanged. Changes are planned in memory before anything is written, and writes are refused if the model changed since the agent read it. The first call, `hello`, teaches an agent the whole language. `say` turns any message back into plain language for a person.
-
-```
-python tools/studio_api.py hello
-python tools/studio_api.py call '{"op":"lego.check","a":{"m":"lego/examples/small-open-economy.lego.json"}}'
-python tools/studio_api.py serve        # JSON lines on standard input and output, for programs
-```
-
-**MCP, for any client.** The studio can also be connected to any MCP client, so that agents in that client can use it. `tools/mcp_server.py` is the connection, set up once in the client: every operation becomes a tool, the 114 skills are prompts, and the protocol, registries and guides are resources. Setup files are included for Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), VS Code (`.vscode/mcp.json`) and Gemini CLI (`.gemini/settings.json`); Codex, Claude Desktop, Windsurf and other clients take the same command (see [docs/agents.md](docs/agents.md#connecting-mcp-clients)). **Hundreds of MCP servers:** `tools/mcp_gateway.py` puts many MCP servers (the studio, data sources, other tools) behind one. It starts them in parallel and lets the agent search all their tools by keyword. It also runs many calls in parallel in one request and keeps working when a server fails. In a test, it connected one agent to 100 servers at once.
-
-**Many agents, one model.** `tools/workspace.py` is a shared workspace where agents work on tracks of a model. Each track is a line of work that can be forked and merged. Every write is checked against the version the agent read, so with 100 agents writing at once no write is lost. Agents divide work with leases, leave each other notes and ask people questions. Everything is logged.
-
-**People in charge.** At any moment a person can read what happened in plain language, and steer:
-
-```
-python tools/workspace.py report main                             # where the work stands and who did what
-python tools/workspace.py constraint "keep the debt rule annual" --to track:main
-python tools/workspace.py freeze main monetary-taylor             # no agent may change it
-python tools/workspace.py pause main                              # stop all writes; resume main to go on
-python tools/workspace.py veto main 42                            # undo event 42
-```
-
-Agents must read a person's messages before they can write again. They cannot pause, freeze or veto, and the economist's sign-off is refused to them.
-
-**Agents that improve models: recursive self-improvement modeling (RSIM).** `tools/evolve.py` runs an improvement loop in which each round builds on the best model of the last. A study sets targets for a model's results, what may change and a budget. Agents propose changes with a reason, the loop adds its own variations, and all candidates are scored in parallel. A better candidate becomes the champion only if it also holds up on hidden cases the agents never see.
-
-**Agent Economy Lab (AEL).** `tools/economy.py` is a capability, not a fixed model: it builds and runs economies of agents with the entities and at the scale you set. Every economy has households (each with its own productivity, job, income and savings), firms (which plan, hire, set prices and wages, and can default), a bank, a government and a monetary authority. **Other entities** can be added to any economy: built-in kinds such as a foreign sector, pension funds and a charity, or new kinds defined in the configuration by their parameters and three formulas (what they collect from households, what they pay them and what they buy from firms), with no code. Extensions can add kinds in code. **Every behaviour is a rule**, a formula that people or agents can replace: how households spend, how firms plan output, form expectations, set prices and wages, pay dividends and default, how the government buys, taxes and pays benefits, how reservation wages fall and how the policy rate responds. **New rules can be added:** parameter rules set any parameter, or define a new quantity, from the state of the economy each period (for example, a tax surcharge while debt is above a threshold), and checks state conditions that should hold every period. **Changes over time:** from any period, new rules, parameters and parameter rules take over, and entities join or leave. A period is a quarter, a month or a year. For example, you choose how many households, firms and other entities, and all of the above. Known-answer tests check the engine, and each run reports a bookkeeping check: money that appears or vanishes without a recorded flow points to a mistake in a rule or in the engine. It is a check, not a limit on what a model can do: an entity can create or destroy money on purpose, and the check can be turned off. For example, 1,000 households and 50 firms, or 10,000 households and 1,000 firms. Many runs go in parallel.
-
-**Paper Replication Lab (PRL).** `tools/replication.py` gives outside agents `prl.scan` (draft claims from a paper), `prl.check`, `prl.assess` (how far and by how much the results hold) and `prl.lint`. See [docs/paper-replication-lab.md](docs/paper-replication-lab.md).
-
-**Open Problems Lab (OPL).** `tools/research.py` gives outside agents the lab's operations: `opl.sweep` (a literature and priority sweep that lists what was searched and what was not), `opl.claims.check`, `opl.certify.rup` and `opl.certify.lp` (certificate checks), `opl.numbers`, `opl.package.build` and `opl.gate`. Recording a person's yes for an upload, a post or a message (`opl.approve`) is refused to agents. See [docs/open-problems-lab.md](docs/open-problems-lab.md).
-
-**A swarm in one command.** `tools/swarm.py` runs 100 built-in agents (explorers, critics, validators and a runner) that calibrate the economy together through the protocol and the workspace. Language-model agents join the same tracks over MCP. With `--person-at`, a person steps in partway through: they read the report, leave a constraint and freeze a parameter. In a test, 100 agents exchanged about 28,000 messages, and the loop roughly halved the distance to the targets in four rounds.
-
-```
-python tools/swarm.py --agents 100 --households 1000 --rounds 6 --person-at 3 "keep the tax rate as it is"
-```
-
-New operations, finding codes and places a model can live are added as extensions in `extensions/`, and every part above picks them up.
-
 ## What it covers
 
 | Model family | Methods and models |
@@ -337,6 +294,49 @@ Commands are listed in the order they are run.
 - **Replicate a paper:** `/extract-claims`, `/find-replication-package`, `/reproduce-results` or `/reimplement-paper`, `/reanalyze-robustness`, `/assess-replication`, `/replication-report` (or `/replicate-paper` for all of it)
 - **Open problem:** `/scout-problems`, `/priority-sweep`, `/pin-statement`, `/run-experiment`, `/certify-result`, `/second-verifier`, `/referee-read`, `/numbers-audit`, `/priority-sweep` again, `/package-result` (or `/open-problem` for all of it)
 - **Modular model:** `/lego-map`, `/lego-show`, `/lego-add` (for example the missing trade sector), neutral-attachment test, `/lego-check`, `/validate-model`
+
+## For AI agents
+Everything above is built for people: commands, plans in prose and readable reports. The studio also has a machine side, for AI agents that use it directly to build, check and improve models. These can be outside agents: any AI agent or system of agents, built on any model or framework. They use the studio and its agents: the tools, the skills, and the 157 specialists, whose instructions an outside agent can take on for a task (`agents.list`, `agents.get`, `agents.brief`). Many agents can do so at once, with people looking in and steering whenever they want. The full guide is [docs/agents.md](docs/agents.md).
+
+**A language of their own.** `tools/studio_api.py` speaks a compact protocol: JSON messages, single or in batches; findings as stable numbered codes (`[211, "fiscal-debt-rule", "output_gap", "Q", "A"]`: a variable crosses from quarterly to annual without a conversion method); and ready-made fixes the agent sends back unchanged. Changes are planned in memory before anything is written, and writes are refused if the model changed since the agent read it. The first call, `hello`, teaches an agent the whole language. `say` turns any message back into plain language for a person.
+
+```
+python tools/studio_api.py hello
+python tools/studio_api.py call '{"op":"lego.check","a":{"m":"lego/examples/small-open-economy.lego.json"}}'
+python tools/studio_api.py serve        # JSON lines on standard input and output, for programs
+```
+
+**MCP, for any client.** The studio can also be connected to any MCP client, so that agents in that client can use it. `tools/mcp_server.py` is the connection, set up once in the client: every operation becomes a tool, the 114 skills are prompts, and the protocol, registries and guides are resources. Setup files are included for Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), VS Code (`.vscode/mcp.json`) and Gemini CLI (`.gemini/settings.json`); Codex, Claude Desktop, Windsurf and other clients take the same command (see [docs/agents.md](docs/agents.md#connecting-mcp-clients)). **Hundreds of MCP servers:** `tools/mcp_gateway.py` puts many MCP servers (the studio, data sources, other tools) behind one. It starts them in parallel and lets the agent search all their tools by keyword. It also runs many calls in parallel in one request and keeps working when a server fails. In a test, it connected one agent to 100 servers at once.
+
+**Many agents, one model.** `tools/workspace.py` is a shared workspace where agents work on tracks of a model. Each track is a line of work that can be forked and merged. Every write is checked against the version the agent read, so with 100 agents writing at once no write is lost. Agents divide work with leases, leave each other notes and ask people questions. Everything is logged.
+
+**People in charge.** At any moment a person can read what happened in plain language, and steer:
+
+```
+python tools/workspace.py report main                             # where the work stands and who did what
+python tools/workspace.py constraint "keep the debt rule annual" --to track:main
+python tools/workspace.py freeze main monetary-taylor             # no agent may change it
+python tools/workspace.py pause main                              # stop all writes; resume main to go on
+python tools/workspace.py veto main 42                            # undo event 42
+```
+
+Agents must read a person's messages before they can write again. They cannot pause, freeze or veto, and the economist's sign-off is refused to them.
+
+**Agents that improve models: recursive self-improvement modeling (RSIM).** `tools/evolve.py` runs an improvement loop in which each round builds on the best model of the last. A study sets targets for a model's results, what may change and a budget. Agents propose changes with a reason, the loop adds its own variations, and all candidates are scored in parallel. A better candidate becomes the champion only if it also holds up on hidden cases the agents never see.
+
+**Agent Economy Lab (AEL).** `tools/economy.py` is a capability, not a fixed model: it builds and runs economies of agents with the entities and at the scale you set. Every economy has households (each with its own productivity, job, income and savings), firms (which plan, hire, set prices and wages, and can default), a bank, a government and a monetary authority. **Other entities** can be added to any economy: built-in kinds such as a foreign sector, pension funds and a charity, or new kinds defined in the configuration by their parameters and three formulas (what they collect from households, what they pay them and what they buy from firms), with no code. Extensions can add kinds in code. **Every behaviour is a rule**, a formula that people or agents can replace: how households spend, how firms plan output, form expectations, set prices and wages, pay dividends and default, how the government buys, taxes and pays benefits, how reservation wages fall and how the policy rate responds. **New rules can be added:** parameter rules set any parameter, or define a new quantity, from the state of the economy each period (for example, a tax surcharge while debt is above a threshold), and checks state conditions that should hold every period. **Changes over time:** from any period, new rules, parameters and parameter rules take over, and entities join or leave. A period is a quarter, a month or a year. For example, you choose how many households, firms and other entities, and all of the above. Known-answer tests check the engine, and each run reports a bookkeeping check: money that appears or vanishes without a recorded flow points to a mistake in a rule or in the engine. It is a check, not a limit on what a model can do: an entity can create or destroy money on purpose, and the check can be turned off. For example, 1,000 households and 50 firms, or 10,000 households and 1,000 firms. Many runs go in parallel.
+
+**Paper Replication Lab (PRL).** `tools/replication.py` gives outside agents `prl.scan` (draft claims from a paper), `prl.check`, `prl.assess` (how far and by how much the results hold) and `prl.lint`. See [docs/paper-replication-lab.md](docs/paper-replication-lab.md).
+
+**Open Problems Lab (OPL).** `tools/research.py` gives outside agents the lab's operations: `opl.sweep` (a literature and priority sweep that lists what was searched and what was not), `opl.claims.check`, `opl.certify.rup` and `opl.certify.lp` (certificate checks), `opl.numbers`, `opl.package.build` and `opl.gate`. Recording a person's yes for an upload, a post or a message (`opl.approve`) is refused to agents. See [docs/open-problems-lab.md](docs/open-problems-lab.md).
+
+**A swarm in one command.** `tools/swarm.py` runs 100 built-in agents (explorers, critics, validators and a runner) that calibrate the economy together through the protocol and the workspace. Language-model agents join the same tracks over MCP. With `--person-at`, a person steps in partway through: they read the report, leave a constraint and freeze a parameter. In a test, 100 agents exchanged about 28,000 messages, and the loop roughly halved the distance to the targets in four rounds.
+
+```
+python tools/swarm.py --agents 100 --households 1000 --rounds 6 --person-at 3 "keep the tax rate as it is"
+```
+
+New operations, finding codes and places a model can live are added as extensions in `extensions/`, and every part above picks them up.
 
 ## Models as lego sets
 Any model can be represented as a set of bricks, so you can see what it is made of and change it without rebuilding it.
