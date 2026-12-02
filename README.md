@@ -21,7 +21,7 @@ A studio for building, estimating, validating and using economic models. **157 s
 See [For AI agents](#for-ai-agents) and [docs/agents.md](docs/agents.md).
 
 ## Contents
-- [How it works](#how-it-works) · [Setup](#setup) · [Quick start](#quick-start) · [Demo videos](#demo-videos) · [Typical uses](#typical-uses) · [Works with your coding agent](#works-with-your-coding-agent) · [What it covers](#what-it-covers)
+- [How it works](#how-it-works) · [Setup](#setup) · [Quick start](#quick-start) · [Updating](#updating-to-a-new-version) · [Demo videos](#demo-videos) · [Typical uses](#typical-uses) · [Works with your coding agent](#works-with-your-coding-agent) · [What it covers](#what-it-covers)
 - [The agents](#the-agents) · [The skills](#the-skills) ([commands](#commands), [workflows](#typical-workflows)) · [For AI agents](#for-ai-agents) · [Models as lego sets](#models-as-lego-sets) · [Quality controls](#quality-controls) · [Repository layout](#repository-layout)
 - [Intended use: public data only](#intended-use-public-data-only) · [Limitations](#limitations) · [Customizing](#customizing) · [Version history](#version-history) · [Acknowledgements](#acknowledgements) · [Disclaimer](#disclaimer)
 
@@ -70,6 +70,27 @@ New here? Watch the [18-minute getting-started video](https://www.youtube.com/wa
 3. In the studio folder, run `git config core.hooksPath .githooks` once to enable the commit guard, which blocks commits of restricted data, raw data and secrets.
 4. Type `/` and check that `start` appears in the list. If it does not, the session is in the wrong folder: go back to step 2. Then type `/start` (`$start` in Codex) and describe what you want to do, for example `/start build a simple small open economy model for Austria`. Alternatives: `/help` for what exists, `/project-stage-detect` to see where a project stands, `/adopt <path>` to bring in an existing model.
 5. Follow the suggested next command. A typical first step is `/scope-question`, then `/select-model-class`.
+
+## Updating to a new version
+New versions add agents, commands, languages and fixes; the [version history](#version-history) says what changed. To see which version you have, look at `version:` near the top of `studio-config.yaml`.
+
+**If you cloned the studio with git**, open a terminal in the studio folder and run:
+```bash
+git pull
+```
+Your own models, data and results stay where they are. If git says that a local change would be overwritten (usually because you edited one of the studio's own files), keep your change aside, update, and put it back:
+```bash
+git stash
+git pull
+git stash pop
+```
+
+**If you downloaded the ZIP**, download the new ZIP from the GitHub page (**Code**, then **Download ZIP**) and unzip it into a new folder. Then copy your own work from the old folder into the new one: your models in `models/`, your data in `data/`, your results in `forecasts/`, `validation/` and `production/`, your translations in `translations/` and replications in `replication/`, and your settings in `studio-config.local.yaml` if you created one. Run `git init` in the new folder, as in step 1 of the Quick start.
+
+**After updating**, in either case:
+1. Start a new session of your coding agent in the studio folder. Agents and commands are loaded when a session starts, so a session that was already open still uses the old ones.
+2. Run `git config core.hooksPath .githooks` once more if the folder is new.
+3. Check the update: `python tools/validate_studio.py` should end with `OK`, and the agent and skill counts it prints should match the top of this README.
 
 ## Demo videos
 
