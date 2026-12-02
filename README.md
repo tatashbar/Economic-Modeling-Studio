@@ -518,7 +518,7 @@ Agents and skills are Markdown files with YAML frontmatter; edit them freely. Af
 - **1.0.0** — Initial release: 115 agents, 72 commands, hooks, rules and templates.
 
 ## Acknowledgements
-Thanks to Dimitris Drakopoulos for ideas and strong support, and to Gon Huertas for the idea of the Paper Replication Lab.
+Thanks to Dimitris Drakopoulos for ideas and strong support, to Gon Huertas for the idea of the Paper Replication Lab, and to loveconomics on Reddit for ideas for the demo videos.
 
 ## Disclaimer
 By using the studio, you agree to the following.
