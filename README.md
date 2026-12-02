@@ -73,7 +73,7 @@ New here? Watch the [18-minute getting-started video](https://www.youtube.com/wa
 
 ## Demo videos
 
-The first two videos are narrated walkthroughs in the Claude Code terminal (CLI), and the third is a full run in the Claude desktop app. Each one is a real session in a fresh copy of the studio. Only the prompts were planned; everything the studio says and produces is shown as it happened. The walkthroughs are replayed from the session log and sped up, and the narration is AI-generated. The studio works the same way with any coding agent that reads `AGENTS.md`.
+The first two videos are narrated walkthroughs in the Claude Code terminal (CLI), and the third is a full run in the Claude desktop app. Each one is a real session in a fresh copy of the studio. Only the prompts were planned; everything the studio says and produces is shown as it happened. The walkthroughs are replayed from the session log and sped up. The studio works the same way with any coding agent that reads `AGENTS.md`.
 
 ### Getting started: from Solow to a validated RBC model (18 minutes)
 
