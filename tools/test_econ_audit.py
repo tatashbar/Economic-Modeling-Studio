@@ -256,6 +256,30 @@ class TestGeneralChecks(unittest.TestCase):
             ids = {c["id"] for c in ea.start(key, "m")["conditions"]}
             self.assertLessEqual(common, ids, key)
 
+    def test_every_command_runs_from_the_command_line(self):
+        """Each subcommand through main(): output written and a meaningful exit code (no silent pass)."""
+        tool = os.path.join(HERE, "econ_audit.py")
+        choices = os.path.join(self.dir, "choices.json")
+        with open(choices, "w") as f:
+            json.dump({"controls": ["none", "z"], "sample": ["all", "half"]}, f)
+        out = os.path.join(self.dir, "multiverse.md")
+        p = subprocess.run([sys.executable, tool, "multiverse", "--choices", choices, "--cmd",
+                            f'"{sys.executable}" "{self.model}" controls={{controls}} sample={{sample}}', "--out", out],
+                           capture_output=True, text=True, timeout=300)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)      # fragile
+        self.assertIn("FRAGILE", ea._read(out))
+        out = os.path.join(self.dir, "calibration.md")
+        p = subprocess.run([sys.executable, tool, "calibrate", "--cmd",
+                            f'"{sys.executable}" "{self.model}" simulate={{seed}} effect={{effect}}',
+                            "--effects", "0,0.5", "--reps", "20", "--out", out],
+                           capture_output=True, text=True, timeout=300)
+        self.assertIn(p.returncode, (0, 1), p.stdout + p.stderr)
+        self.assertIn("Rejects at 5%", ea._read(out))
+        for args in (["list"], ["start", "other", "--model", "m", "--out", os.path.join(self.dir, "l.json")]):
+            p = subprocess.run([sys.executable, tool] + args, capture_output=True, text=True, timeout=60)
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertTrue(p.stdout.strip())
+
 
 class TestArdlChecks(unittest.TestCase):
     def setUp(self):

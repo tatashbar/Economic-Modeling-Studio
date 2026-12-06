@@ -507,7 +507,7 @@ def ardl_command(a):
             raise SystemExit(f"column '{n}' not found; numeric columns: {', '.join(cols)}")
     tr = (lambda v: [math.log(z) for z in v]) if a.log else (lambda v: v)
     y, xs = tr(cols[a.y]), [tr(cols[n]) for n in names]
-    if a.cmd == "bounds":
+    if a.command == "bounds":
         est = ac.uecm(y, xs, a.p, a.q, a.case)
         sim = ac.simulate_bounds(len(y) - max(a.p, a.q), len(xs), a.p, a.q, a.case, a.reps or 5000)
         d, pF, pt = ac.bounds_decision(est["F"], est["t"], sim)
@@ -526,7 +526,7 @@ def ardl_command(a):
             L.append(f"WARNING: residuals autocorrelated (Breusch-Godfrey(4) p = {bp:.4f}); the bounds test is invalid "
                      "until the lags remove it.")
         text, code = "\n".join(L) + "\n", 0
-    elif a.cmd == "grid":
+    elif a.command == "grid":
         g = ac.grid(y, xs, a.pmax, a.qmax, reps=a.reps or 5000)
         text = ac.grid_text(g, names)
         c = g["count"]
@@ -559,7 +559,7 @@ def ardl_command(a):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub = ap.add_subparsers(dest="command", required=True)
     sub.add_parser("list")
     s = sub.add_parser("start")
     s.add_argument("estimator")
@@ -603,14 +603,14 @@ def main(argv=None):
     w.add_argument("--ledger")
     a = ap.parse_args(argv)
 
-    if a.cmd == "list":
+    if a.command == "list":
         c = checklists()
         for k, v in sorted(c["estimators"].items()):
             req = sum(1 for x in v["conditions"] if x["required"])
             print(f"{k:18} {v['name']} ({len(v['conditions'])} conditions, {req} required)")
         print("aliases: " + ", ".join(f"{k}={v}" for k, v in sorted(c["aliases"].items())))
         return 0
-    if a.cmd == "start":
+    if a.command == "start":
         led = start(a.estimator, a.model, inputs=[p for p in a.inputs.split(",") if p])
         out = a.out or os.path.join("validation", a.model, "econometric-audit.json")
         if os.path.exists(out):
@@ -620,10 +620,10 @@ def main(argv=None):
             json.dump(led, f, indent=2)
         print(f"wrote {out}: {len(led['conditions'])} conditions, all NOT CHECKED")
         return 0
-    if a.cmd in ("bounds", "grid", "power"):
+    if a.command in ("bounds", "grid", "power"):
         return ardl_command(a)
-    if a.cmd in ("multiverse", "calibrate"):
-        if a.cmd == "multiverse":
+    if a.command in ("multiverse", "calibrate"):
+        if a.command == "multiverse":
             m = multiverse(json.loads(_read(a.choices)), a.cmd)
             text, code = multiverse_text(m, a.cmd), (1 if m["fragile"] else 0)
         else:
@@ -635,7 +635,7 @@ def main(argv=None):
                 f.write(text)
         print(text)
         return code
-    if a.cmd == "diagnose":
+    if a.command == "diagnose":
         cols = read_columns(a.csv)
         if not cols:
             raise SystemExit("no numeric column found")
@@ -651,7 +651,7 @@ def main(argv=None):
                 f.write(text)
         print(text)
         return 1 if res["autocorrelation"] else 0
-    if a.cmd == "report":
+    if a.command == "report":
         led = json.loads(_read(a.ledger))
         text, verdict, findings = report(led, os.path.dirname(os.path.abspath(a.ledger)))
         out = a.out or os.path.join(os.path.dirname(a.ledger), "econometric-audit.md")
@@ -662,7 +662,7 @@ def main(argv=None):
             print("problem: " + x)
         print(f"wrote {out}")
         return 1 if findings else 0
-    if a.cmd == "wording":
+    if a.command == "wording":
         verdict = None
         if a.ledger:
             led = json.loads(_read(a.ledger))
@@ -672,6 +672,7 @@ def main(argv=None):
             print(f"{a.text}:{i}: {msg}" if i else msg)
         print(f"{len(hits)} finding(s)")
         return 1 if hits else 0
+    raise SystemExit(f"command '{a.command}' is not handled")   # never pass silently
 
 
 if __name__ == "__main__":
