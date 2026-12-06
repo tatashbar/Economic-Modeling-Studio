@@ -198,6 +198,16 @@ class TestModelRouting(unittest.TestCase):
             records, path = models.panel(["supervisor"], "x", root=self.dir, dry_run=True)
             self.assertEqual((len(records), path), (2, None))
 
+    def test_new_claude_versions_need_no_studio_update(self):
+        cfg = models.config(self.dir)
+        self.assertEqual(models.claude_id("opus", cfg), models.CLAUDE_IDS["opus"])
+        self.assertEqual(models.claude_id("claude-opus-9", cfg), "claude-opus-9")       # a full id is used as given
+        with open(os.path.join(self.dir, "studio-config.local.yaml"), "a", encoding="utf-8") as f:
+            f.write('models:\n  claude_ids: {"opus": "claude-opus-9"}\n'
+                    '  partners: {"second": {"provider": "anthropic", "model": "opus", "role": "reviewer"}}\n')
+        rec = models._send("second", "Read it.", (), models.config(self.dir), self.dir, dry_run=True)
+        self.assertEqual(rec["model"], "claude-opus-9")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

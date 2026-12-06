@@ -264,7 +264,6 @@ def call(req):
             import anthropic
         except ImportError:
             raise SystemExit("the Anthropic SDK is not installed: pip install anthropic")
-        model = CLAUDE_IDS.get(model, model)
         kw = dict(model=model, max_tokens=16000, system=req["system"], messages=[{"role": "user", "content": req["user"]}])
         if req.get("effort"):
             kw["output_config"] = {"effort": req["effort"]}
@@ -296,6 +295,12 @@ def call(req):
     return resp.choices[0].message.content, model, _usage(resp)
 
 
+def claude_id(name, cfg):
+    """The exact Claude model for a short name (fable, opus, sonnet, haiku). `claude_ids` in the settings replaces the
+    built-in list, so a new Claude version can be used before the studio is updated; a full model id is used as given."""
+    return {**CLAUDE_IDS, **(cfg.get("claude_ids") or {})}.get(name, name)
+
+
 def _verdict(reply):
     m = re.search(r"VERDICT:\s*(ACCEPT|REVISE)", reply or "")
     return m.group(1) if m else ""
@@ -311,6 +316,8 @@ def _send(target, prompt, files, cfg, root, dry_run=False, overrides=None, out_d
     if problems:
         raise SystemExit("not sent:\n- " + "\n- ".join(problems))
     req = build_request(role, prompt, list(files), spec)
+    if req["provider"] == "anthropic":
+        req["model"] = claude_id(req["model"], cfg)
     rec = {"name": name, "role": role, "provider": req["provider"], "model": req["model"], "req": req,
            "reply": None, "served": None, "usage": None, "path": None}
     if dry_run:

@@ -61,7 +61,7 @@ models:
 
 The addresses of the named providers are built in (`PROVIDERS` in `tools/models.py`); a partner's own `base_url` or `key_env` replaces them if a provider changes its address.
 
-Use the model name exactly as the provider lists it. For Claude, `fable`, `opus`, `sonnet` and `haiku` stand for the current models.
+Use the model name exactly as the provider lists it. Model names live only in your settings, so a new model from any company needs no new version of the studio: change the name in `partners:` and run `python tools/models.py test`. OpenRouter also offers names that always point to the newest model of a family (for example `~openai/gpt-luna-latest`); they save the update, but results can change when the model behind them changes, so each saved reply records the model that actually answered. For Claude, `fable`, `opus`, `sonnet` and `haiku` stand for the current models; when a new Claude version comes out before the studio is updated, point the short name to it in your settings with `claude_ids: {"opus": "<new model id>"}` under `models:`, or give the full model id.
 
 ```
 python tools/models.py ask --role ideation --prompt-file brief.md
