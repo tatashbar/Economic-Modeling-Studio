@@ -17,7 +17,7 @@ def _block(path, name="research"):
     if not os.path.exists(path):
         return out
     inside = False
-    with open(path, encoding="utf-8") as f:
+    with open(path, encoding="utf-8-sig") as f:  # a file saved by Windows PowerShell starts with a BOM
         for line in f:
             if not line.strip() or line.lstrip().startswith("#"):
                 continue

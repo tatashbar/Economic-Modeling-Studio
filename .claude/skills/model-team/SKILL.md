@@ -1,7 +1,7 @@
 ---
 name: model-team
 description: "Chooses which AI models do which work (a stronger model or higher effort for hard tasks, a cheaper one for searching), and runs a worker and a supervisor from different models or providers, in one session or two."
-argument-hint: "[show|use <profile>|supervise <task>|ideas <problem>]"
+argument-hint: "[show|use <profile>|supervise <task>|ideas <problem>|panel <task>|chain <task>]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash, AskUserQuestion, Task
 ---
@@ -42,7 +42,8 @@ Use the right model for each kind of work instead of one model for everything, a
 |---|---|---|
 | Profile | single; mixed (Fable high, Fable medium, Opus); economy (Opus high, Sonnet, Haiku); worker-supervisor | Cost, speed and depth of each group |
 | Partner role (the user chooses, per partner model) | supervisor (reviews and gives a verdict); ideation (proposes approaches); reviewer (referee report); worker (does the task; this session reviews it) | When the second model comes in, and who checks whom |
-| Partner model | an OpenAI model; another Claude model; an OpenAI-compatible service (Gemini, OpenRouter, a local model) | Independence of the check and data policy |
+| Partner models | one or several: an OpenAI model; another Claude model; OpenRouter, Gemini, DeepSeek, Mistral, xAI, Groq, Together; a local model (Ollama, LM Studio) | Independence of the check, cost and data policy |
+| How several partners work together | panel (the same request to all at once, replies side by side); chain (one after another, each reading the earlier replies) | Breadth of the check against cost |
 | Review rounds | 1; up to 3; until ACCEPT | Cost against quality |
 | Sessions | one session; two sessions on the same folder | Whether the user sees and steers each model directly |
 
@@ -53,7 +54,8 @@ Use the right model for each kind of work instead of one model for everything, a
 4. **Ideas (optional).** `python tools/models.py ask --role ideation --prompt-file <brief> [--file ...]`. Present the partner's approaches next to your own, and let the user choose.
 5. **Work.** The worker (this session and its agents) does the task as usual.
 6. **Supervision.** `python tools/models.py ask --role supervisor --prompt-file <brief> --file <draft> ...`. The reply is saved in `production/model-team/`. For each numbered point: fix it, or explain why it is wrong, with evidence (run the check; bring in `independent-verifier` for claimed errors). Never accept a point only because the supervisor made it, and never dismiss one without a reason. Repeat until `VERDICT: ACCEPT` or the agreed number of rounds; then show the user the points, what was done about each, and the points still open.
-7. **Two sessions** (instead of steps 4 and 6). The worker writes `production/model-team/handoff/<task>-draft-<n>.md` and a request `<task>-request-<n>.md` (what to check). The user opens the supervisor session (for example Codex) in the same folder and asks it to review the request and write `<task>-review-<n>.md`, starting with `VERDICT: ACCEPT` or `VERDICT: REVISE`. The worker reads the review and continues as in step 6.
+7. **Several partners together** (optional). Name the partners under `partners:` in `studio-config.local.yaml`, each with a provider, a model and the role the user chooses (`python tools/models.py partners` shows them and whether each key is set; `python tools/models.py test` checks each connection). `python tools/models.py panel --to <names, a role, or all> --prompt-file <brief> --file <draft>` asks them all at once; `python tools/models.py chain --steps <worker>,<supervisor>,<reviewer> --prompt-file <brief>` runs them in order, each reading the earlier replies. Read the side-by-side file in `production/model-team/`, show the user where the partners agree and disagree, and answer every point as in step 6; a majority of verdicts is not proof.
+8. **Two sessions** (instead of steps 4 and 6). The worker writes `production/model-team/handoff/<task>-draft-<n>.md` and a request `<task>-request-<n>.md` (what to check). The user opens the supervisor session (for example Codex) in the same folder and asks it to review the request and write `<task>-review-<n>.md`, starting with `VERDICT: ACCEPT` or `VERDICT: REVISE`. The worker reads the review and continues as in step 6.
 
 ## Checkpoints with the user
 - Before changing the profile: the cost and speed of each group
@@ -65,7 +67,8 @@ Use the right model for each kind of work instead of one model for everything, a
 - Treating the supervisor's verdict as proof: a second model can be wrong too; check claimed errors
 - Sending restricted or internal data to a partner's provider
 - Changing the profile and expecting the running session to see it: agents are loaded when a session starts
-- Partner model names change: use the name exactly as the provider lists it
+- Partner model names change: use the name exactly as the provider lists it, and run `python tools/models.py test` after a change
+- Sending every request to every partner: a panel multiplies the cost; use the strong and expensive models for review, cheaper ones for drafts and ideas
 
 ## Output
 `production/model-team/` (partner replies, one file each, with the model, effort and the fingerprints of the files sent) and, for two sessions, `production/model-team/handoff/`.

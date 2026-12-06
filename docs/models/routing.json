@@ -48,6 +48,15 @@
   "providers": {
     "openai": {"sdk": "openai", "key_env": "OPENAI_API_KEY"},
     "anthropic": {"sdk": "anthropic", "key_env": "ANTHROPIC_API_KEY"},
-    "openai-compatible": {"sdk": "openai", "key_env": "set key_env in the role", "note": "Any service with an OpenAI-compatible endpoint (base_url): Gemini, OpenRouter, a local server such as LM Studio or Ollama"}
+    "openrouter": {"sdk": "openai", "key_env": "OPENROUTER_API_KEY"},
+    "gemini": {"sdk": "openai", "key_env": "GEMINI_API_KEY"},
+    "deepseek": {"sdk": "openai", "key_env": "DEEPSEEK_API_KEY"},
+    "mistral": {"sdk": "openai", "key_env": "MISTRAL_API_KEY"},
+    "xai": {"sdk": "openai", "key_env": "XAI_API_KEY"},
+    "groq": {"sdk": "openai", "key_env": "GROQ_API_KEY"},
+    "together": {"sdk": "openai", "key_env": "TOGETHER_API_KEY"},
+    "ollama": {"sdk": "openai", "key_env": "none (local)"},
+    "lmstudio": {"sdk": "openai", "key_env": "none (local)"},
+    "openai-compatible": {"sdk": "openai", "key_env": "set key_env in the partner", "note": "Any other service with an OpenAI-compatible endpoint (base_url). Addresses of the named providers are in PROVIDERS in tools/models.py"}
   }
 }

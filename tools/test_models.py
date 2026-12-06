@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -124,6 +125,78 @@ class TestModelRouting(unittest.TestCase):
         self.assertIn("do the task below yourself", work["system"])
         self.assertIn("mark every number", work["system"])
         self.assertEqual(other["system"], models.SYSTEM["reviewer"])   # a role with another name gets the referee text
+
+    def _five_partners(self, allowed=True):
+        cfg = ('models:\n  external_models_allowed: ' + ('true' if allowed else 'false') + '\n'
+               '  partners: {"luna": {"provider": "openrouter", "model": "openai/gpt-6-luna", "role": "supervisor"}, '
+               '"carbon": {"provider": "gemini", "model": "gemini-4-carbon", "role": "supervisor"}, '
+               '"hydrogen": {"provider": "openrouter", "model": "google/gemini-4-hydrogen", "role": "worker"}, '
+               '"deep": {"provider": "deepseek", "model": "deepseek-v4", "role": "reviewer"}, '
+               '"local": {"provider": "ollama", "model": "qwen", "role": "ideation"}}\n')
+        with open(os.path.join(self.dir, "studio-config.local.yaml"), "w", encoding="utf-8-sig") as f:   # as PowerShell saves it
+            f.write(cfg)
+        return models.config(self.dir)
+
+    def test_several_partners_from_different_providers(self):
+        cfg = self._five_partners()
+        name, role, spec = models.resolve("deep", cfg)
+        self.assertEqual((role, spec["base_url"], spec["key_env"]), ("reviewer", "https://api.deepseek.com", "DEEPSEEK_API_KEY"))
+        self.assertEqual(models.resolve("worker", cfg)[0], "hydrogen")          # a role finds the partner with it
+        self.assertEqual(models.resolve("local", cfg)[2].get("key_env"), None)  # a local model needs no key
+        self.assertEqual(models._expand(["supervisor"], cfg), ["luna", "carbon"])
+        self.assertEqual(len(models._expand(["all"], cfg)), 5)
+        with self.assertRaises(SystemExit):
+            models.resolve("nobody", cfg)
+        os.environ.pop("DEEPSEEK_API_KEY", None)
+        rows = "\n".join(models.partners_table(self.dir))
+        self.assertIn("DEEPSEEK_API_KEY (key NOT set)", rows)
+        self.assertNotIn("sk-", rows)
+
+    def test_panel_asks_everyone_and_survives_one_failure(self):
+        self._five_partners()
+        out = os.path.join(self.dir, "out")
+
+        def fake_call(req):
+            if req["model"] == "deepseek-v4":
+                raise RuntimeError("Error code: 429 - no credits")
+            verdict = "VERDICT: REVISE\n1. lag." if "VERDICT" in req["system"] else "Approach 1."
+            return verdict, req["model"], {"input": 10, "output": 5}
+
+        with mock.patch.object(models, "call", fake_call):
+            records, path = models.panel(["all"], "Check the draft.", root=self.dir, out_dir=out)
+        self.assertEqual(len(records), 5)
+        self.assertIn("429", next(r for r in records if r["name"] == "deep")["error"])
+        text = models._read(path)
+        self.assertIn("Verdicts: ACCEPT 0, REVISE 2", text)
+        self.assertIn("| luna | supervisor | openrouter |", text)
+        self.assertEqual(len([f for f in os.listdir(out) if not f.endswith("-panel.md")]), 4)   # one file per reply
+
+    def test_chain_passes_earlier_replies_on(self):
+        self._five_partners()
+        seen = []
+
+        def fake_call(req):
+            seen.append(req["user"])
+            return f"reply of {req['model']}", req["model"], None
+
+        with mock.patch.object(models, "call", fake_call):
+            records, path = models.chain(["hydrogen", "luna", "deep"], "Estimate it.", root=self.dir,
+                                         out_dir=os.path.join(self.dir, "out"))
+        self.assertNotIn("EARLIER REPLIES", seen[0])
+        self.assertIn("reply of google/gemini-4-hydrogen", seen[1])
+        self.assertIn("reply of openai/gpt-6-luna", seen[2])
+        self.assertIn("REPLY FROM hydrogen (worker", seen[2])
+        self.assertTrue(path.endswith("-chain.md"))
+
+    def test_nothing_is_sent_unless_allowed_and_cli_dry_runs(self):
+        self._five_partners(allowed=False)
+        with mock.patch.object(models, "call", side_effect=AssertionError("sent")):
+            records, _ = models.panel(["all"], "x", root=self.dir)
+            self.assertTrue(all("external_models_allowed" in r["error"] for r in records))
+            with self.assertRaises(SystemExit):
+                models.chain(["luna"], "x", root=self.dir)
+            records, path = models.panel(["supervisor"], "x", root=self.dir, dry_run=True)
+            self.assertEqual((len(records), path), (2, None))
 
 
 if __name__ == "__main__":

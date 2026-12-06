@@ -3,7 +3,7 @@
 
 studio:
   name: "Economic Modeling Studio"
-  version: "3.10.1"
+  version: "4.1.0"
   default_language: "en"
 
 # How much process each model class needs. See .claude/docs/model-classes.md
@@ -50,6 +50,8 @@ models:
   profile: "single"
   external_models_allowed: false
   roles: {"supervisor": {"provider": "openai", "model": "", "effort": "high"}, "ideation": {"provider": "openai", "model": "", "effort": "medium"}}
+  partners: {}
+  max_parallel: 5
   max_file_kb: 400
 
 # Lego view of models (see docs/lego.md)

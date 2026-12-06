@@ -54,7 +54,12 @@ models:
 |---|---|---|
 | `openai` | `pip install openai` | `OPENAI_API_KEY` |
 | `anthropic` (another Claude model, for example when the studio runs in Codex) | `pip install anthropic` | `ANTHROPIC_API_KEY` |
-| `openai-compatible` (Gemini, OpenRouter, a local model through LM Studio or Ollama) | `pip install openai`; `base_url` and `key_env` in the role | the variable named in `key_env` |
+| `openrouter` (one key for models from many companies) | `pip install openai` | `OPENROUTER_API_KEY` |
+| `gemini`, `deepseek`, `mistral`, `xai`, `groq`, `together` | `pip install openai` | `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `MISTRAL_API_KEY`, `XAI_API_KEY`, `GROQ_API_KEY`, `TOGETHER_API_KEY` |
+| `ollama`, `lmstudio` (a model on your own computer) | `pip install openai` and the local server running | none |
+| `openai-compatible` (any other service with an OpenAI-compatible address) | `pip install openai`; `base_url` and `key_env` in the partner | the variable named in `key_env` |
+
+The addresses of the named providers are built in (`PROVIDERS` in `tools/models.py`); a partner's own `base_url` or `key_env` replaces them if a provider changes its address.
 
 Use the model name exactly as the provider lists it. For Claude, `fable`, `opus`, `sonnet` and `haiku` stand for the current models.
 
@@ -64,7 +69,35 @@ python tools/models.py ask --role supervisor --prompt-file brief.md --file model
 python tools/models.py ask --role supervisor --prompt "Reply OK" --dry-run
 ```
 
-Each reply is saved in `production/model-team/`, with the provider, the model, the effort and fingerprints of the files sent. The worker answers every point, fixing it or showing with evidence why it is wrong; a supervisor's verdict is a second opinion, not proof.
+Each reply is saved in `production/model-team/`, with the provider, the model, the effort, the tokens used and fingerprints of the files sent.
+
+## Several partners working together
+
+Any number of partners, from different providers and each with its own key, can work on the same task. Name each one under `partners:` with a provider, a model and a role; several may share a role, for example three supervisors from three companies:
+
+```yaml
+models:
+  external_models_allowed: true
+  max_parallel: 5
+  partners: {"luna": {"provider": "openrouter", "model": "openai/gpt-6-luna", "role": "supervisor"}, "carbon": {"provider": "gemini", "model": "<Gemini model name>", "role": "supervisor"}, "hydrogen": {"provider": "openrouter", "model": "google/gemini-4-hydrogen", "role": "worker"}, "deep": {"provider": "deepseek", "model": "<DeepSeek model name>", "role": "reviewer"}, "local": {"provider": "ollama", "model": "<local model>", "role": "ideation"}}
+```
+
+The `partners` line must stay on one line. Then:
+
+```
+python tools/models.py partners
+python tools/models.py test
+python tools/models.py panel --to supervisor --prompt-file brief.md --file draft.md
+python tools/models.py panel --to all --prompt-file brief.md
+python tools/models.py chain --steps hydrogen,luna,deep --prompt-file brief.md
+```
+
+- `partners` lists each partner, its role, provider and model, and whether its key is set (never the key itself).
+- `test` sends a short connection test to each partner and shows its answer or its error.
+- `panel` sends the same request to several partners at once (by name, by role, or `all`), each answering in its own role. One failure (no credit, an unknown model) does not stop the others. All replies are saved side by side in `<time>-panel.md`, with each partner's verdict and tokens, and a count of the supervisors' verdicts. A majority is not proof: check every point that claims an error.
+- `chain` runs partners one after another; each reads the task and every earlier reply. For example a cheap worker drafts, a strong supervisor reviews, a reviewer from a third company reads both. It stops at the first failure and saves the whole exchange in `<time>-chain.md`.
+
+The `roles` setting still works: it gives one model to each role, and `ask --role supervisor` uses it. `ask --role <name>` also accepts a partner's name. The worker answers every point, fixing it or showing with evidence why it is wrong; a supervisor's verdict is a second opinion, not proof.
 
 ## Safeguards
 
