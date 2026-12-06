@@ -94,7 +94,7 @@ git stash pop
 
 ## Demo videos
 
-The first three videos are narrated walkthroughs in the Claude Code terminal (CLI), and the fourth is a full run in the Claude desktop app. Each one is a real session in a fresh copy of the studio. Only the prompts were planned; everything the studio says and produces is shown as it happened. The walkthroughs are replayed from the session log and sped up. The studio works the same way with any coding agent that reads `AGENTS.md`.
+Four videos show the studio at work: [building a model step by step](#getting-started-from-solow-to-a-validated-rbc-model-18-minutes) from a simple core to an independently validated model, [an advanced HANK model](#advanced-a-one-asset-hank-model-65-minutes) designed, tested and compared with a benchmark, [auditing an econometric model](#auditing-an-econometric-model-roast-my-model-8-minutes) until its claims match what the data support, and [a full unedited run](#full-run-in-real-time-a-draft-oil-shock-model-73-minutes) from a question to a reviewed model and report. The first three are narrated walkthroughs in the Claude Code terminal (CLI), and the fourth is a full run in the Claude desktop app. Each one is a real session in a fresh copy of the studio. Only the prompts were planned; everything the studio says and produces is shown as it happened. The walkthroughs are replayed from the session log and sped up. The studio works the same way with any coding agent that reads `AGENTS.md`.
 
 ### Getting started: from Solow to a validated RBC model (18 minutes)
 
