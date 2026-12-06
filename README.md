@@ -94,7 +94,7 @@ git stash pop
 
 ## Demo videos
 
-Four videos show the studio at work: [building a model step by step](#getting-started-from-solow-to-a-validated-rbc-model-18-minutes) from a simple core to an independently validated model, [an advanced HANK model](#advanced-a-one-asset-hank-model-65-minutes) designed, tested and compared with a benchmark, [auditing an econometric model](#auditing-an-econometric-model-roast-my-model-8-minutes) until its claims match what the data support, and [a full unedited run](#full-run-in-real-time-a-draft-oil-shock-model-73-minutes) from a question to a reviewed model and report. The first three are narrated walkthroughs in the Claude Code terminal (CLI), and the fourth is a full run in the Claude desktop app. Each one is a real session in a fresh copy of the studio. Only the prompts were planned; everything the studio says and produces is shown as it happened. The walkthroughs are replayed from the session log and sped up. The studio works the same way with any coding agent that reads `AGENTS.md`.
+Four videos show the studio at work: [building a model step by step](#getting-started-from-solow-to-a-validated-rbc-model-18-minutes) from a simple core to an independently validated model, [an advanced HANK model](#advanced-a-one-asset-hank-model-65-minutes) designed, tested and compared with a benchmark, [auditing econometric models](#auditing-econometric-models-roast-my-model-95-minutes) until their claims match what the data support, and [a full unedited run](#full-run-in-real-time-a-draft-oil-shock-model-73-minutes) from a question to a reviewed model and report. The first three are narrated walkthroughs in the Claude Code terminal (CLI), and the fourth is a full run in the Claude desktop app. Each one is a real session in a fresh copy of the studio. Only the prompts were planned; everything the studio says and produces is shown as it happened. The walkthroughs are replayed from the session log and sped up. The studio works the same way with any coding agent that reads `AGENTS.md`.
 
 ### Getting started: from Solow to a validated RBC model (18 minutes)
 
@@ -117,20 +117,18 @@ One model grows from a first-year PhD exercise into an independently validated l
 
 `/build-hank` proposes a design and a calibration with a source for each value, and stops for approval before building. The household block (endogenous grid method, Rouwenhorst income process) is tested against permanent-income and representative-agent limits, and the sequence-space Jacobians against finite differences. The video then compares monetary-shock responses in HANK and a RANK benchmark, decomposes them into direct and indirect effects (the direct effect is 91% of the impact response in RANK and about 1% in HANK), and reports the distribution of marginal propensities to consume. A target that could not be checked is reported as "not assessed". The model is not independently validated in the video.
 
-### Auditing an econometric model: `/roast-my-model` (8 minutes)
+### Auditing econometric models: `/roast-my-model` (9.5 minutes)
 
-[![Auditing an econometric model with /roast-my-model, 8 minutes](https://img.youtube.com/vi/hRWcu-ixLXw/maxresdefault.jpg)](https://www.youtube.com/watch?v=hRWcu-ixLXw)
+[![Auditing econometric models with /roast-my-model, 9.5 minutes](https://img.youtube.com/vi/4RWN5SFozvc/maxresdefault.jpg)](https://www.youtube.com/watch?v=4RWN5SFozvc)
 
-[Watch on YouTube](https://www.youtube.com/watch?v=hRWcu-ixLXw)
+[Watch on YouTube](https://www.youtube.com/watch?v=4RWN5SFozvc)
 
-An inherited ARDL(1,0) consumption function on US quarterly data (statsmodels macrodata, 1959–2009) comes with four claims: a long-run elasticity of about 1, an error-correction term that "proves" a stable long-run relation, an R-squared of 0.9999 with "fine" residuals, and a 1% tax cut that raises consumption by 1%.
+Two real sessions show the audit on two kinds of model. Every audit runs the same checks: a blind rebuild by another agent, a multiverse over specifications, size and power by simulation, critical values computed for the sample, and fingerprints of the data and code.
 
-- [0:37](https://www.youtube.com/watch?v=hRWcu-ixLXw&t=37s) **The inherited model and its claims.**
-- [1:10](https://www.youtube.com/watch?v=hRWcu-ixLXw&t=70s) **`/roast-my-model`: reproduce and test every condition.** The model is reproduced, every ARDL condition is tested with its evidence saved, and `independent-verifier` tries to break the result.
-- [2:48](https://www.youtube.com/watch?v=hRWcu-ixLXw&t=168s) **Rejected by rule.** Six required conditions fail (claims, bounds-test case, lags, serial correlation, stability, error correction), and all four claims are not supported. [3:10](https://www.youtube.com/watch?v=hRWcu-ixLXw&t=190s) The results are delivered as a roast.
-- [4:36](https://www.youtube.com/watch?v=hRWcu-ixLXw&t=276s) **Respecifying the model.** A specialist agent builds a second version (lags chosen by BIC, the bounds-test case stated, a 1973 break dummy, HAC errors), and a different agent audits it with `/audit-econometrics`.
-- [5:20](https://www.youtube.com/watch?v=hRWcu-ixLXw&t=320s) **The verifier's finding.** The bounds-test critical values assumed no drift; with drift, the long-run result is inconclusive.
-- [5:59](https://www.youtube.com/watch?v=hRWcu-ixLXw&t=359s) **Still rejected.** The second version fails on stability and error correction. [6:28](https://www.youtube.com/watch?v=hRWcu-ixLXw&t=388s) Its claims are rewritten until all nine are supported, with no causal or tax-cut claim.
+- [0:36](https://www.youtube.com/watch?v=4RWN5SFozvc&t=36s) **What every audit checks, for any model.**
+- [1:21](https://www.youtube.com/watch?v=4RWN5SFozvc&t=81s) **An inherited ARDL consumption function.** [1:49](https://www.youtube.com/watch?v=4RWN5SFozvc&t=109s) `/roast-my-model` starts the ledger, fingerprints the data and has the model rebuilt blind. [2:17](https://www.youtube.com/watch?v=4RWN5SFozvc&t=137s) The bounds test with critical values simulated for the sample, the lag grid and the power of the test (16%). [3:05](https://www.youtube.com/watch?v=4RWN5SFozvc&t=185s) Fragile: whether there is a long-run relation depends on the trend. [4:11](https://www.youtube.com/watch?v=4RWN5SFozvc&t=251s) Rejected by rule, and [4:29](https://www.youtube.com/watch?v=4RWN5SFozvc&t=269s) the roast.
+- [5:19](https://www.youtube.com/watch?v=4RWN5SFozvc&t=319s) **A cross-section: does attending class raise exam scores?** [5:46](https://www.youtube.com/watch?v=4RWN5SFozvc&t=346s) `/audit-econometrics` with the multiverse and calibration. [6:28](https://www.youtube.com/watch?v=4RWN5SFozvc&t=388s) The result depends on the specification. [6:56](https://www.youtube.com/watch?v=4RWN5SFozvc&t=416s) With prior ability left out, the test finds an effect that is not there in 30% of simulated samples. [7:56](https://www.youtube.com/watch?v=4RWN5SFozvc&t=476s) Rejected, and [8:12](https://www.youtube.com/watch?v=4RWN5SFozvc&t=492s) what the claim can honestly say.
+- [8:37](https://www.youtube.com/watch?v=4RWN5SFozvc&t=517s) **What the commands add.**
 
 ### Full run in real time: a draft oil-shock model (73 minutes)
 
@@ -337,7 +335,7 @@ Commands are listed in the order they are run.
 - **AI model:** `/select-model-class`, `/team-ai-model` (benchmark first), `/ai-audit`, `/model-risk-review`, `/model-release`
 - **Translate code:** `/code-inventory`, `/translation-plan`, `/translate-code` (or `/translate-model` for a model definition), `/equivalence-test`, `/validate-model`
 - **Existing model:** `/adopt <path>`, `/lego-map`, `/validate-model`, `/model-card`
-- **Check an estimated econometric model:** `/audit-econometrics` (or `/roast-my-model` for the same verdict with humor), `/explain-results`, `/robustness-check` ([demo video](#auditing-an-econometric-model-roast-my-model-8-minutes))
+- **Check an estimated econometric model:** `/audit-econometrics` (or `/roast-my-model` for the same verdict with humor), `/explain-results`, `/robustness-check` ([demo video](#auditing-econometric-models-roast-my-model-95-minutes))
 - **Replicate a paper:** `/extract-claims`, `/find-replication-package`, `/reproduce-results` or `/reimplement-paper`, `/reanalyze-robustness`, `/assess-replication`, `/replication-report` (or `/replicate-paper` for all of it)
 - **Open problem:** `/scout-problems`, `/priority-sweep`, `/pin-statement`, `/run-experiment`, `/certify-result`, `/second-verifier`, `/referee-read`, `/numbers-audit`, `/priority-sweep` again, `/package-result` (or `/open-problem` for all of it)
 - **Modular model:** `/lego-map`, `/lego-show`, `/lego-add` (for example the missing trade sector), neutral-attachment test, `/lego-check`, `/validate-model`
