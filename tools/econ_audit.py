@@ -18,16 +18,27 @@ A claim is SUPPORTED only when every condition it relies on passed (or does not 
 
 `diagnose` runs the residual tests itself (Ljung-Box, Breusch-Godfrey, Durbin-Watson, Jarque-Bera, ARCH LM), so a
 statement such as "the residuals are fine" always has numbers behind it. `wording` flags sentences that say more
-than the estimates do. Standard library only.
+than the estimates do. For any model, `multiverse` runs the user's estimation script over every combination of
+specification choices and reports in how many the result holds, and `calibrate` reruns it on data simulated with a
+known effect to measure the size and power of the test behind each claim. For ARDL models, `bounds`, `grid` and `power` (tools/ardl_checks.py) do what a review from
+memory cannot: bounds-test critical values simulated for the actual sample, the conclusion across every lag and
+trend choice, and the power of the test. `start --inputs` records a fingerprint of the data and code; when they
+change, every PASS goes back to NOT CHECKED. Standard library only.
 
   python tools/econ_audit.py list
-  python tools/econ_audit.py start <estimator> --model <name> [--out ledger.json]
+  python tools/econ_audit.py start <estimator> --model <name> [--inputs data.csv,model.py] [--out ledger.json]
+  python tools/econ_audit.py multiverse --choices choices.json --cmd "python model.py --lags {lags} ..." [--out file]
+  python tools/econ_audit.py calibrate --cmd "python model.py --simulate {seed} --effect {effect}" --effects 0,0.3
+  python tools/econ_audit.py bounds --data d.csv --y lc --x ly [--log] [--p 1] [--q 1] [--case 3] [--out file]
+  python tools/econ_audit.py grid --data d.csv --y lc --x ly [--log] [--pmax 4] [--qmax 4] [--out file]
+  python tools/econ_audit.py power --data d.csv --y lc --x ly [--log] [--p 1] [--q 1] [--case 3] [--out file]
   python tools/econ_audit.py diagnose <residuals.csv> [--column e] [--regressors x1,x2] [--lags 1,2,4] [--out file]
   python tools/econ_audit.py report <ledger.json> [--out report.md]
   python tools/econ_audit.py wording <text.md> [--design causal|descriptive] [--ledger ledger.json]
 """
 import argparse
 import csv
+import hashlib
 import json
 import math
 import os
@@ -53,8 +64,9 @@ def checklists(root=ROOT):
 def resolve(estimator, root=ROOT):
     c = checklists(root)
     key = c["aliases"].get(estimator, estimator)
-    if key not in c["estimators"]:
-        raise SystemExit(f"unknown estimator '{estimator}'; known: {', '.join(sorted(c['estimators']))}")
+    if key != "other" and key not in c["estimators"]:
+        raise SystemExit(f"unknown estimator '{estimator}'; known: {', '.join(sorted(c['estimators']))}, "
+                         "or 'other' (the common conditions; add the estimator's own)")
     return key
 
 
@@ -212,10 +224,15 @@ def diagnose_text(d, source):
 
 # ---------------------------------------------------------------- audit ledger
 
-def start(estimator, model, root=ROOT):
+def fingerprint(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def start(estimator, model, root=ROOT, inputs=()):
     c = checklists(root)
     key = resolve(estimator, root)
-    est = c["estimators"][key]
+    est = c["estimators"].get(key) or {"name": "Other estimator: add its own conditions to this ledger", "conditions": []}
     conds = []
     for group, items in (("common", c["common"]), (key, est["conditions"])):
         for it in items:
@@ -223,6 +240,7 @@ def start(estimator, model, root=ROOT):
                           "required": it["required"], "breaks": it["breaks"], "how": it["how"],
                           "status": "NOT CHECKED", "reason": "not yet checked", "evidence": {}})
     return {"model": model, "estimator": key, "estimator_name": est["name"], "conditions": conds, "claims": [],
+            "inputs": {p: fingerprint(p) for p in inputs},
             "verdict": ""}
 
 
@@ -234,6 +252,15 @@ def _evidence_file(ev, base):
 def assess(ledger, base="."):
     """Return (verdict, findings, claim statuses). Findings are problems with the ledger itself."""
     findings = []
+    stale = []
+    for p, h in (ledger.get("inputs") or {}).items():
+        path = p if os.path.exists(p) else os.path.join(base, p)
+        if not os.path.exists(path):
+            stale.append(p + " (missing)")
+        elif fingerprint(path) != h:
+            stale.append(p)
+    if stale:
+        findings.append("inputs changed since the audit: " + ", ".join(stale) + "; every PASS must be rerun")
     conds = {c["id"]: c for c in ledger.get("conditions", [])}
     for cid, c in conds.items():
         st = c.get("status", "")
@@ -249,8 +276,8 @@ def assess(ledger, base="."):
         elif not (c.get("reason") or "").strip() or (st == "NOT APPLICABLE" and c.get("reason") == "not yet checked"):
             findings.append(f"{cid}: {st} without a reason")
     bad = [cid for cid, c in conds.items() if c.get("status") == "PASS" and
-           any(f.startswith(cid + ":") for f in findings)]
-    def eff(cid):   # a PASS without evidence counts as not checked
+           (stale or any(f.startswith(cid + ":") for f in findings))]
+    def eff(cid):   # a PASS without evidence, or on changed inputs, counts as not checked
         st = conds[cid].get("status")
         return "NOT CHECKED" if cid in bad or st not in STATUSES else st
     req_fail = [cid for cid, c in conds.items() if c.get("required") and eff(cid) == "FAIL"]
@@ -345,6 +372,189 @@ def wording(text, design="unknown", verdict=None):
     return out
 
 
+
+# ---------------------------------------------------------------- any model: multiverse and calibration
+
+def _run_json(cmd, cwd=None, timeout=600):
+    """Run one command; the last output line that is a JSON object is the result."""
+    import subprocess
+    p = subprocess.run(cmd, shell=True, capture_output=True, text=True, cwd=cwd, timeout=timeout)
+    for line in reversed(p.stdout.strip().splitlines()):
+        line = line.strip()
+        if line.startswith("{"):
+            try:
+                return json.loads(line)
+            except ValueError:
+                break
+    return {"error": (p.stderr or p.stdout).strip().splitlines()[-1:] or ["no JSON result printed"]}
+
+
+def _pvalue(r):
+    if r.get("pvalue") is not None:
+        return float(r["pvalue"])
+    if r.get("se"):
+        z = abs(float(r["estimate"]) / float(r["se"]))
+        return math.erfc(z / math.sqrt(2))
+    return None
+
+
+def multiverse(choices, cmd, cwd=None, alpha=ALPHA):
+    """Run the estimation command for every combination of choices. The command is a template with
+    {choice} placeholders; the script prints a JSON line with "estimate" and "se" or "pvalue", and optionally
+    "clean" (false when its own residual checks fail). The first combination is the baseline. The result is
+    fragile when, in any clean specification, its sign flips or its size changes by more than a factor of two, or
+    when its significance differs from the baseline's in more than a quarter of them."""
+    import itertools
+    keys = list(choices)
+    runs = []
+    for combo in itertools.product(*[choices[k] for k in keys]):
+        spec = dict(zip(keys, combo))
+        r = _run_json(cmd.format(**spec), cwd)
+        p = None if "error" in r else _pvalue(r)
+        runs.append({"spec": spec, "result": r, "p": p, "ok": p is not None,
+                     "clean": bool(r.get("clean", True)) if p is not None else False})
+    base = runs[0]
+    use = [r for r in runs if r["clean"]]
+    out = {"runs": runs, "n": len(runs), "clean": len(use), "baseline": base}
+    if use and base["ok"]:
+        b = float(base["result"]["estimate"])
+        sign = [r for r in use if (float(r["result"]["estimate"]) > 0) == (b > 0)]
+        sig = [r for r in use if r["p"] < alpha]
+        est = [float(r["result"]["estimate"]) for r in use]
+        size = [r for r in use if b != 0 and 0.5 <= abs(float(r["result"]["estimate"]) / b) <= 2.0]
+        out.update(same_sign=len(sign), significant=len(sig), same_size=len(size), low=min(est), high=max(est),
+                   fragile=len(sign) < len(use) or len(size) < len(use)
+                   or ((base["p"] < alpha) and len(sig) < 0.75 * len(use))
+                   or ((base["p"] >= alpha) and len(sig) > 0.25 * len(use)))
+    else:
+        out["fragile"] = True
+    return out
+
+
+def multiverse_text(m, cmd):
+    L = [f"Multiverse: {m['n']} specifications ({m['clean']} usable with clean diagnostics), computed by "
+         f"tools/econ_audit.py from: {cmd}", "", "| Specification | Estimate | p-value | Clean |", "|---|---|---|---|"]
+    for r in m["runs"]:
+        spec = ", ".join(f"{k}={v}" for k, v in r["spec"].items())
+        if r["ok"]:
+            L.append(f"| {spec} | {float(r['result']['estimate']):.4g} | {r['p']:.4f} | {'yes' if r['clean'] else 'no'} |")
+        else:
+            L.append(f"| {spec} | failed: {r['result'].get('error')} | | no |")
+    L.append("")
+    if "same_sign" in m:
+        L.append(f"Baseline ({', '.join(f'{k}={v}' for k, v in m['baseline']['spec'].items())}): estimate "
+                 f"{float(m['baseline']['result']['estimate']):.4g}, p = {m['baseline']['p']:.4f}.")
+        L.append(f"Across {m['clean']} clean specifications: same sign in {m['same_sign']}, significant at 5% in "
+                 f"{m['significant']}, within a factor of two of the baseline in {m['same_size']}, estimates from "
+                 f"{m['low']:.4g} to {m['high']:.4g}.")
+    L.append("FRAGILE: the result depends on the specification; the claim must say so." if m["fragile"]
+             else "ROBUST across the specifications run.")
+    return "\n".join(L) + "\n"
+
+
+def calibrate(cmd, effects, reps=200, cwd=None, alpha=ALPHA):
+    """Rerun the estimation on data simulated from the fitted model with a known effect. The command is a
+    template with {seed} and {effect}; in that mode the script simulates data with the given true effect,
+    estimates the model on them and prints a JSON line with "estimate" and "se" or "pvalue". Returns the
+    rejection rate (size when the effect is 0, power otherwise) and the mean estimate (bias) per effect."""
+    out = []
+    for eff in effects:
+        ps, est, fails = [], [], 0
+        for seed in range(1, reps + 1):
+            r = _run_json(cmd.format(seed=seed, effect=eff), cwd)
+            p = None if "error" in r else _pvalue(r)
+            if p is None:
+                fails += 1
+                continue
+            ps.append(p)
+            est.append(float(r["estimate"]))
+        rate = sum(1 for p in ps if p < alpha) / len(ps) if ps else float("nan")
+        out.append({"effect": eff, "runs": len(ps), "failed": fails, "reject": rate,
+                    "mean_estimate": sum(est) / len(est) if est else float("nan")})
+    return out
+
+
+def calibrate_text(rows, cmd):
+    L = [f"Calibration: estimation rerun on data simulated with a known effect, computed by tools/econ_audit.py "
+         f"from: {cmd}", "", "| True effect | Runs | Rejects at 5% | Mean estimate | Reading |", "|---|---|---|---|---|"]
+    flags = []
+    for r in rows:
+        if r["effect"] == 0:
+            reading = "size: should be near 5%"
+            if r["reject"] > 0.10:
+                reading = "OVER-REJECTS: false positives"
+                flags.append("over-rejects")
+        else:
+            reading = "power"
+            if r["reject"] < 0.80:
+                reading = "LOW POWER"
+                flags.append("low power")
+        L.append(f"| {r['effect']} | {r['runs']} | {r['reject']:.1%} | {r['mean_estimate']:.4g} | {reading} |")
+    if any(r["failed"] for r in rows):
+        L.append("")
+        L.append("Some runs failed: " + ", ".join(f"effect {r['effect']}: {r['failed']}" for r in rows if r["failed"]))
+    return "\n".join(L) + "\n", flags
+
+
+# ---------------------------------------------------------------- ARDL commands
+
+def ardl_command(a):
+    import ardl_checks as ac
+    cols = read_columns(a.data)
+    names = [x for x in a.x.split(",") if x]
+    for n in [a.y] + names:
+        if n not in cols:
+            raise SystemExit(f"column '{n}' not found; numeric columns: {', '.join(cols)}")
+    tr = (lambda v: [math.log(z) for z in v]) if a.log else (lambda v: v)
+    y, xs = tr(cols[a.y]), [tr(cols[n]) for n in names]
+    if a.cmd == "bounds":
+        est = ac.uecm(y, xs, a.p, a.q, a.case)
+        sim = ac.simulate_bounds(len(y) - max(a.p, a.q), len(xs), a.p, a.q, a.case, a.reps or 5000)
+        d, pF, pt = ac.bounds_decision(est["F"], est["t"], sim)
+        L = [f"Bounds test, ARDL({a.p},{a.q}), case {a.case}, n = {est['n']}, k = {len(xs)}; critical values simulated "
+             f"for this sample ({sim['reps']} draws under I(0) and under I(1)) by tools/econ_audit.py", "",
+             f"F = {est['F']:.3f}, t = {est['t']:.3f}; long run: " +
+             ", ".join(f"{n} = {v:.3f}" for n, v in zip(names, est["long_run"])) +
+             f"; adjustment = {est['pi_y']:.4f}", "", "| Level | F I(0) | F I(1) | t I(0) | t I(1) |", "|---|---|---|---|---|"]
+        for lvl in (0.10, 0.05, 0.01):
+            cv = sim["cv"][lvl]
+            L.append(f"| {int(lvl * 100)}% | {cv['F'][0]:.3f} | {cv['F'][1]:.3f} | {cv['t'][0]:.3f} | {cv['t'][1]:.3f} |")
+        L += ["", f"p-value of F: {pF[0]:.4f} if the regressors are I(0), {pF[1]:.4f} if I(1); "
+                  f"of t: {pt[0]:.4f} and {pt[1]:.4f}", f"Decision at 5%: {d.upper()}"]
+        bp = ac.bg_pvalue(est)[1]
+        if bp < ALPHA:
+            L.append(f"WARNING: residuals autocorrelated (Breusch-Godfrey(4) p = {bp:.4f}); the bounds test is invalid "
+                     "until the lags remove it.")
+        text, code = "\n".join(L) + "\n", 0
+    elif a.cmd == "grid":
+        g = ac.grid(y, xs, a.pmax, a.qmax, reps=a.reps or 5000)
+        text = ac.grid_text(g, names)
+        c = g["count"]
+        mixed = sum(1 for v in c.values() if v) > 1
+        if not g["clean"]:
+            text += "NO CLEAN SPECIFICATION: every specification has autocorrelated residuals; raise --pmax and --qmax.\n"
+            mixed = True
+        elif mixed:
+            text += "FRAGILE: the conclusion depends on the specification.\n"
+        text, code = text, (1 if mixed else 0)
+    else:
+        pw = ac.power(y, xs, a.p, a.q, a.case, reps=a.reps or 500)
+        text = (f"Power of the bounds test at 5%, simulated from the estimated ARDL({a.p},{a.q}), case {a.case} "
+                f"(adjustment {pw['alpha']:.4f}, long run " + ", ".join(f"{n} = {v:.3f}" for n, v in zip(names, pw["long_run"]))
+                + f", {pw['reps']} draws) by tools/econ_audit.py:\n\n"
+                f"The test finds the long-run relation that is there by construction in {pw['power']:.0%} of samples.\n")
+        code = 0
+        if pw["power"] < 0.8:
+            text += ("LOW POWER: failing to find a long-run relation is weak evidence that there is none; "
+                     "do not claim 'no long-run relation' from this test.\n")
+            code = 1
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as f:
+            f.write(text)
+    print(text)
+    return code
+
+
 # ---------------------------------------------------------------- command line
 
 def main(argv=None):
@@ -354,7 +564,30 @@ def main(argv=None):
     s = sub.add_parser("start")
     s.add_argument("estimator")
     s.add_argument("--model", required=True)
+    s.add_argument("--inputs", default="", help="data and code files to fingerprint, comma-separated")
     s.add_argument("--out")
+    mv = sub.add_parser("multiverse")
+    mv.add_argument("--choices", required=True, help="JSON file: {choice: [values]}; the first value of each is the baseline")
+    mv.add_argument("--cmd", required=True, help="command template with {choice} placeholders; prints a JSON result line")
+    mv.add_argument("--out")
+    cb = sub.add_parser("calibrate")
+    cb.add_argument("--cmd", required=True, help="command template with {seed} and {effect}; prints a JSON result line")
+    cb.add_argument("--effects", required=True, help="true effects to simulate, comma-separated; include 0 for the size")
+    cb.add_argument("--reps", type=int, default=200)
+    cb.add_argument("--out")
+    for name in ("bounds", "grid", "power"):
+        b = sub.add_parser(name)
+        b.add_argument("--data", required=True)
+        b.add_argument("--y", required=True)
+        b.add_argument("--x", required=True, help="regressors, comma-separated")
+        b.add_argument("--log", action="store_true", help="take logs of y and x")
+        b.add_argument("--p", type=int, default=1)
+        b.add_argument("--q", type=int, default=1)
+        b.add_argument("--case", type=int, choices=(3, 5), default=3)
+        b.add_argument("--pmax", type=int, default=4)
+        b.add_argument("--qmax", type=int, default=4)
+        b.add_argument("--reps", type=int, default=0, help="simulation draws (default 5000; power 500)")
+        b.add_argument("--out")
     d = sub.add_parser("diagnose")
     d.add_argument("csv")
     d.add_argument("--column")
@@ -378,7 +611,7 @@ def main(argv=None):
         print("aliases: " + ", ".join(f"{k}={v}" for k, v in sorted(c["aliases"].items())))
         return 0
     if a.cmd == "start":
-        led = start(a.estimator, a.model)
+        led = start(a.estimator, a.model, inputs=[p for p in a.inputs.split(",") if p])
         out = a.out or os.path.join("validation", a.model, "econometric-audit.json")
         if os.path.exists(out):
             raise SystemExit(f"{out} exists; not overwritten")
@@ -387,6 +620,21 @@ def main(argv=None):
             json.dump(led, f, indent=2)
         print(f"wrote {out}: {len(led['conditions'])} conditions, all NOT CHECKED")
         return 0
+    if a.cmd in ("bounds", "grid", "power"):
+        return ardl_command(a)
+    if a.cmd in ("multiverse", "calibrate"):
+        if a.cmd == "multiverse":
+            m = multiverse(json.loads(_read(a.choices)), a.cmd)
+            text, code = multiverse_text(m, a.cmd), (1 if m["fragile"] else 0)
+        else:
+            rows = calibrate(a.cmd, [float(x) for x in a.effects.split(",")], a.reps)
+            text, flags = calibrate_text(rows, a.cmd)
+            code = 1 if flags else 0
+        if a.out:
+            with open(a.out, "w", encoding="utf-8") as f:
+                f.write(text)
+        print(text)
+        return code
     if a.cmd == "diagnose":
         cols = read_columns(a.csv)
         if not cols:

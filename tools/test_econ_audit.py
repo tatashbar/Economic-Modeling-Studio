@@ -175,5 +175,125 @@ class TestEconAudit(unittest.TestCase):
         self.assertIn("samclemmens", read("README.md"))
 
 
+MODEL = """import json, random, sys
+sys.path.insert(0, {tools!r})
+import ardl_checks as ac
+a = dict(x.split("=", 1) for x in sys.argv[1:])
+if "simulate" in a:                      # data with a known effect of x on y
+    rng, eff = random.Random(int(a["simulate"])), float(a["effect"])
+    x = [rng.gauss(0, 1) for _ in range(120)]
+    y = [eff * v + rng.gauss(0, 1) for v in x]
+    rows = [[1.0, v] for v in x]
+else:                                    # x has no effect; z drives both x and y
+    rng = random.Random(1)
+    z = [rng.gauss(0, 1) for _ in range(300)]
+    x = [v + rng.gauss(0, 1) for v in z]
+    y = [v + rng.gauss(0, 1) for v in z]
+    n = 300 if a.get("sample") == "all" else 150
+    rows = [[1.0, x[i]] + ([z[i]] if a.get("controls") == "z" else []) for i in range(n)]
+    y = y[:n]
+beta, se, _, _ = ac.ols(y, rows)
+print(json.dumps({{"estimate": beta[1], "se": se[1]}}))
+"""
+
+
+class TestGeneralChecks(unittest.TestCase):
+    """The checks that apply to every model: multiverse, calibration, fingerprints, other estimators."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.model = os.path.join(self.dir, "model.py")
+        with open(self.model, "w", encoding="utf-8") as f:
+            f.write(MODEL.format(tools=HERE))
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def test_multiverse_finds_a_result_that_depends_on_one_control(self):
+        cmd = f'"{sys.executable}" "{self.model}" controls={{controls}} sample={{sample}}'
+        m = ea.multiverse({"controls": ["none", "z"], "sample": ["all", "half"]}, cmd)
+        self.assertEqual((m["n"], m["clean"]), (4, 4))
+        self.assertLess(m["baseline"]["p"], 0.001)         # spurious effect without the control
+        self.assertLess(m["significant"], 4)
+        self.assertTrue(m["fragile"])
+        self.assertIn("FRAGILE", ea.multiverse_text(m, cmd))
+
+    def test_calibration_measures_size_and_power(self):
+        cmd = f'"{sys.executable}" "{self.model}" simulate={{seed}} effect={{effect}}'
+        rows = ea.calibrate(cmd, [0.0, 0.5], reps=40)
+        self.assertLessEqual(rows[0]["reject"], 0.15)
+        self.assertGreaterEqual(rows[1]["reject"], 0.95)
+        self.assertAlmostEqual(rows[1]["mean_estimate"], 0.5, delta=0.05)
+        text, flags = ea.calibrate_text(rows, cmd)
+        self.assertEqual(flags, [])
+        weak = ea.calibrate(cmd, [0.05], reps=20)
+        self.assertIn("low power", ea.calibrate_text(weak, cmd)[1])
+
+    def test_changed_inputs_send_every_pass_back_to_not_checked(self):
+        data = os.path.join(self.dir, "data.csv")
+        with open(data, "w") as f:
+            f.write("y\n1\n")
+        led = ea.start("other", "m", inputs=[data])
+        self.assertEqual({c["id"] for c in led["conditions"]},
+                         {c["id"] for c in ea.checklists()["common"]})
+        led["claims"] = [{"text": "x", "relies_on": ["reproduce"]}]
+        with open(os.path.join(self.dir, "ev.md"), "w") as f:
+            f.write("ok")
+        for c in led["conditions"]:
+            c.update(status="PASS", evidence={"test": "t", "result": "ok", "output": "ev.md"})
+        self.assertEqual(ea.assess(led, self.dir)[0], "ACCEPTED")
+        with open(data, "a") as f:
+            f.write("2\n")
+        v, findings, claims = ea.assess(led, self.dir)
+        self.assertTrue(v.startswith("NOT ACCEPTED"), v)
+        self.assertTrue(any("inputs changed" in f for f in findings))
+        self.assertEqual(claims[0][1], "UNVERIFIED")
+
+    def test_common_conditions_apply_to_every_estimator(self):
+        common = {c["id"] for c in ea.checklists()["common"]}
+        self.assertLessEqual({"blind-rebuild", "spec-robust", "size-power", "computed"}, common)
+        for key in ea.checklists()["estimators"]:
+            ids = {c["id"] for c in ea.start(key, "m")["conditions"]}
+            self.assertLessEqual(common, ids, key)
+
+
+class TestArdlChecks(unittest.TestCase):
+    def setUp(self):
+        import ardl_checks
+        self.ac = ardl_checks
+
+    def test_simulated_bounds_match_the_published_table(self):
+        s = self.ac.simulate_bounds(300, 1, 1, 1, 3, reps=1500)
+        f0, f1 = s["cv"][0.05]["F"]
+        t0, t1 = s["cv"][0.05]["t"]
+        # Pesaran, Shin and Smith (2001), case III, k = 1, 5%: F 4.94 / 5.73, t -2.86 / -3.22
+        self.assertAlmostEqual(f0, 4.94, delta=0.45)
+        self.assertAlmostEqual(f1, 5.73, delta=0.45)
+        self.assertAlmostEqual(t0, -2.86, delta=0.15)
+        self.assertAlmostEqual(t1, -3.22, delta=0.15)
+
+    def test_power_is_high_for_fast_adjustment(self):
+        rng = random.Random(5)
+        x = [0.0]
+        for _ in range(199):
+            x.append(x[-1] + rng.gauss(0, 1))
+        y = [0.0]
+        for t in range(1, 200):
+            y.append(y[-1] - 0.5 * (y[-1] - x[t - 1]) + (x[t] - x[t - 1]) + rng.gauss(0, 0.5))
+        sim = self.ac.simulate_bounds(199, 1, 1, 1, 3, reps=400)
+        self.assertGreater(self.ac.power(y, [x], reps=40, sim=sim)["power"], 0.9)
+
+    @unittest.skipUnless(HAVE_SM, "statsmodels not installed")
+    def test_bounds_statistic_matches_statsmodels(self):
+        import pandas as pd
+        from statsmodels.tsa.ardl import UECM
+        d = sm.datasets.macrodata.load_pandas().data
+        y, x = list(np.log(d.realcons)), list(np.log(d.realdpi))
+        for p, q, case, trend in ((2, 2, 3, "c"), (3, 2, 5, "ct")):
+            ours = self.ac.uecm(y, [x], p, q, case)["F"]
+            theirs = UECM(pd.Series(y), p, pd.DataFrame({"x": x}), q, trend=trend).fit().bounds_test(case=case).statistic
+            self.assertAlmostEqual(ours, theirs, places=6)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
