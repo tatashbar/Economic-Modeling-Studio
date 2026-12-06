@@ -53,6 +53,10 @@ SYSTEM = {
     "reviewer": (
         "You are an independent referee. Read the work below as a careful referee of an economics journal would: "
         "what is right, what is wrong, what is unclear, what is missing. Number the points, most important first."),
+    "worker": (
+        "You are a member of an economic modelling team and do the task below yourself: the full work (derivations, "
+        "specification, code, results), with the evidence for each claim. You cannot run code here: mark every number "
+        "you did not compute, and say plainly what you could not do or check. Another model will review your work."),
 }
 
 

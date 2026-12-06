@@ -39,7 +39,7 @@ Use the right model for each kind of work instead of one model for everything, a
 | Decision | Typical options | What it changes |
 |---|---|---|
 | Profile | single; mixed (Fable high, Fable medium, Opus); economy (Opus high, Sonnet, Haiku); worker-supervisor | Cost, speed and depth of each group |
-| Partner role | supervisor (reviews and gives a verdict); ideation (proposes approaches); reviewer (referee report) | When the second model comes in |
+| Partner role (the user chooses, per partner model) | supervisor (reviews and gives a verdict); ideation (proposes approaches); reviewer (referee report); worker (does the task; this session reviews it) | When the second model comes in, and who checks whom |
 | Partner model | an OpenAI model; another Claude model; an OpenAI-compatible service (Gemini, OpenRouter, a local model) | Independence of the check and data policy |
 | Review rounds | 1; up to 3; until ACCEPT | Cost against quality |
 | Sessions | one session; two sessions on the same folder | Whether the user sees and steers each model directly |

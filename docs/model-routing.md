@@ -41,7 +41,7 @@ Other coding agents (Codex, Cursor, Gemini CLI and others) choose models in thei
 
 ## Partner models from other providers
 
-A partner has a role: `supervisor` (reviews the work against the brief and starts with `VERDICT: ACCEPT` or `VERDICT: REVISE`), `ideation` (proposes approaches, each with what it would show, how to test it, its risk and cost) or `reviewer` (a referee report). Set the roles in `studio-config.local.yaml`:
+A partner has a role: `supervisor` (reviews the work against the brief and starts with `VERDICT: ACCEPT` or `VERDICT: REVISE`), `ideation` (proposes approaches, each with what it would show, how to test it, its risk and cost), `reviewer` (a referee report) or `worker` (does the task itself, marking what it could not compute, so the session's model can review it). The user decides which model takes which role; two partner models can take two roles, for example a strong model as supervisor and a cheaper one as worker. A role with another name gets the referee instructions, or its own text in `instructions`. Set the roles in `studio-config.local.yaml`:
 
 ```yaml
 models:

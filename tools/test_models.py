@@ -111,6 +111,20 @@ class TestModelRouting(unittest.TestCase):
         with self.assertRaises(SystemExit):
             models.ask("supervisor", "Check.", [big], root=self.dir, dry_run=True)
 
+    def test_two_partners_take_the_roles_the_user_gives_them(self):
+        with open(os.path.join(self.dir, "studio-config.local.yaml"), "a", encoding="utf-8") as f:
+            f.write('models:\n  roles: {"supervisor": {"provider": "openai-compatible", "base_url": "https://x/v1", '
+                    '"key_env": "K", "model": "a"}, "worker": {"provider": "openai-compatible", "base_url": "https://x/v1", '
+                    '"key_env": "K", "model": "b"}, "critic": {"provider": "openai", "model": "c"}}\n')
+        sup, _ = models.ask("supervisor", "Check.", root=self.dir, dry_run=True)
+        work, _ = models.ask("worker", "Estimate it.", root=self.dir, dry_run=True)
+        other, _ = models.ask("critic", "Read it.", root=self.dir, dry_run=True)
+        self.assertEqual((sup["model"], sup["key_env"], work["model"], other["model"]), ("a", "K", "b", "c"))
+        self.assertIn("VERDICT", sup["system"])
+        self.assertIn("do the task below yourself", work["system"])
+        self.assertIn("mark every number", work["system"])
+        self.assertEqual(other["system"], models.SYSTEM["reviewer"])   # a role with another name gets the referee text
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
