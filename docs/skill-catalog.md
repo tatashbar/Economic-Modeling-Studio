@@ -1,6 +1,6 @@
 # Skill Catalog
 
-115 slash commands. Source of truth: `.claude/skills/`.
+118 slash commands. Source of truth: `.claude/skills/`.
 
 ## Onboarding
 
@@ -117,6 +117,9 @@ The Paper Replication Lab (`docs/paper-replication-lab.md`).
 | `/model-risk-review` [model name] | `model-risk-governance-specialist` | Independent model risk review: aggregates validation, ethics, confidentiality and use-limit checks; approves or blocks release. |
 | `/code-review` [path] | `python-julia-engineer` | Reviews model and pipeline code for correctness, numerical soundness, reproducibility and standards compliance. |
 | `/robustness-check` [result or claim to test] | `model-validation-specialist` | Tests conclusions under alternative models, identification schemes, samples, priors and data vintages. |
+| `/audit-econometrics` [model folder or results file] [estimator] | `model-validation-specialist` | Audits an estimated econometric model against everything its estimator needs (for an ARDL: integration order, lags, residual autocorrelation, stability, the right bounds-test case), runs every test, and gives a verdict by rule. /roast-my-model runs the same audit and gives the results with humor. |
+| `/roast-my-model` [model folder or results file] [estimator] | `model-validation-specialist` | The same audit, tests and verdict rules as /audit-econometrics, with the final results delivered with some humor (a roast of the model, never of its author; the verdict is never softened). |
+| `/explain-results` [results file or model folder] [audience] | `policy-brief-writer` | Explains what an econometric model shows in plain language, with nothing overstated: what was estimated, the assumption it rests on, the size in real units, the uncertainty, and what would change it; flags wording the evidence does not support. |
 | `/ai-audit` [model name] | `model-risk-governance-specialist` | Audits AI/ML/LLM components: benchmarks, leakage, calibration, explainability, bias, red-team, confidentiality, monitoring. |
 
 ## Documentation

@@ -1,6 +1,6 @@
 # Economic Modeling Studio — Instructions for Coding Agents
 
-This project turns a coding-agent session into a coordinated economic modeling studio: 157 specialist agents, 115 workflow commands, path-scoped rules, templates and guardrails. It covers small, medium and large models across semi-structural, structural (DSGE, HANK, multi-country), input-output / CGE / trade, climate and energy, econometric, and data-driven and AI-based approaches.
+This project turns a coding-agent session into a coordinated economic modeling studio: 157 specialist agents, 118 workflow commands, path-scoped rules, templates and guardrails. It covers small, medium and large models across semi-structural, structural (DSGE, HANK, multi-country), input-output / CGE / trade, climate and energy, econometric, and data-driven and AI-based approaches.
 
 These instructions apply to any coding agent: Claude Code, Codex, Cursor, Grok Build, Gemini CLI / Antigravity, GitHub Copilot and others that read `AGENTS.md`.
 
@@ -15,7 +15,7 @@ The user is the decision maker. Agents advise, build and challenge; they do not 
 ## Commands, agents and rules
 | What | Where | How to use it |
 |---|---|---|
-| Workflow commands (115) | `.claude/skills/<name>/SKILL.md`, mirrored to `.agents/skills/` and `.grok/skills/` | Invoke by name: `/name` in Claude Code, Cursor, Grok and Gemini; `$name` in Codex. Any agent can also read the file and follow it. Catalog: `docs/skill-catalog.md` |
+| Workflow commands (118) | `.claude/skills/<name>/SKILL.md`, mirrored to `.agents/skills/` and `.grok/skills/` | Invoke by name: `/name` in Claude Code, Cursor, Grok and Gemini; `$name` in Codex. Any agent can also read the file and follow it. Catalog: `docs/skill-catalog.md` |
 | Specialist agents (157) | `.claude/agents/<name>.md` | Run as subagents where your tool supports them; otherwise read the agent's file and apply its instructions. Roster: `docs/agent-roster.md` |
 | Path-scoped rules | `.claude/rules/*.md`, mirrored to `.cursor/rules/` | Before editing a file, follow every rule whose paths match it (table below) |
 | Process documents | `.claude/docs/` | Collaboration protocol, coordination, phase gates, risk levels, model classes, confidentiality |

@@ -1,0 +1,108 @@
+{
+  "_about": "What each estimator needs before its results can be used. Each condition says what breaks if it fails and how to check it. Required conditions block acceptance when they fail or are not checked; advisory ones add a caveat. Used by /audit-econometrics (also /roast-my-model) through python tools/econ_audit.py. Add an estimator by copying an entry; keep ids short and unique within the estimator.",
+  "common": [
+    {"id": "data", "condition": "The data are the ones described: sources, units, transformations, sample period and number of observations match the write-up", "breaks": "Every result, silently", "how": "Recompute summary statistics and the sample size from the raw files; compare with the write-up", "required": true},
+    {"id": "spec-search", "condition": "The specification was not chosen by searching for significance; every specification tried is reported", "breaks": "Standard errors and p-values, which assume one specification fixed in advance", "how": "Ask for the list of specifications tried; compare with the one reported", "required": false},
+    {"id": "reproduce", "condition": "The reported numbers come out again when the code is rerun from the raw data", "breaks": "Trust in every number", "how": "Rerun the code in a clean environment and compare the main coefficients", "required": true},
+    {"id": "claims-match", "condition": "Each claim in the write-up follows from the estimates and from conditions that were checked", "breaks": "What readers take away", "how": "List each claim and the conditions it relies on; see the claims section of the audit", "required": true}
+  ],
+  "estimators": {
+    "ols": {
+      "name": "Linear regression (OLS)",
+      "conditions": [
+        {"id": "exog", "condition": "Regressors uncorrelated with the error (no omitted variable, reverse causality or measurement error in the regressors that matters for the claim)", "breaks": "Coefficients are biased; causal reading fails", "how": "Argue from the design; compare with controls added, an instrument, or a placebo outcome", "required": true},
+        {"id": "collinear", "condition": "No near-perfect collinearity among the regressors of interest", "breaks": "Coefficients unstable and imprecise", "how": "Variance inflation factors; condition number", "required": false},
+        {"id": "hetero", "condition": "Standard errors are valid under heteroskedasticity (robust errors used, or homoskedasticity not rejected)", "breaks": "Standard errors and tests", "how": "Breusch-Pagan or White test; use heteroskedasticity-robust errors", "required": true},
+        {"id": "serial", "condition": "With time-series or panel data: no residual autocorrelation, or errors robust to it (Newey-West, clustered)", "breaks": "Standard errors too small; with lagged dependent variables, coefficients biased", "how": "Breusch-Godfrey at several lags; Ljung-Box (python tools/econ_audit.py diagnose)", "required": true},
+        {"id": "form", "condition": "Functional form adequate (no omitted nonlinearity)", "breaks": "Coefficients describe a misspecified relation", "how": "RESET test; residuals against fitted values", "required": false},
+        {"id": "influence", "condition": "Results not driven by a few observations", "breaks": "Generality of the result", "how": "Cook's distance; re-estimate without the most influential observations", "required": false},
+        {"id": "cluster", "condition": "Standard errors clustered at the level where errors are correlated, with enough clusters (about 40 or more, else wild bootstrap)", "breaks": "Standard errors too small", "how": "State the clustering level and the number of clusters", "required": false}
+      ]
+    },
+    "ardl": {
+      "name": "ARDL model and the bounds test for a long-run relation",
+      "conditions": [
+        {"id": "no-i2", "condition": "No variable is integrated of order two", "breaks": "The bounds test critical values are invalid", "how": "ADF and KPSS on levels and first differences of every variable", "required": true},
+        {"id": "dep-i1", "condition": "For a long-run relation: the dependent variable is I(1), or the conclusion does not depend on it", "breaks": "The bounds test can indicate a relation that is not cointegration (degenerate cases)", "how": "Unit root tests on the dependent variable; report the t-test on the error-correction term as well as the F-test", "required": true},
+        {"id": "case", "condition": "Deterministic terms (constant, trend, restricted or not) match the case of the critical values used (Pesaran, Shin and Smith 2001, cases I to V)", "breaks": "The bounds test is read against the wrong critical values", "how": "State the case; check it matches the estimated equation", "required": true},
+        {"id": "small-sample", "condition": "Critical values suit the sample size (Narayan 2005 or simulated values for small samples)", "breaks": "Asymptotic critical values over-reject in small samples", "how": "Report the number of observations and the source of the critical values", "required": false},
+        {"id": "lags", "condition": "Lag orders chosen by a stated rule (information criterion) and not too many for the sample", "breaks": "Overfitting, or residual autocorrelation when too few lags", "how": "Report the criterion and the maximum lag; count parameters against observations", "required": true},
+        {"id": "serial", "condition": "No residual autocorrelation", "breaks": "The bounds test, the coefficients (lagged dependent variable) and the standard errors are all invalid", "how": "Breusch-Godfrey LM at several lags (for example 1, 2, 4); Ljung-Box. Run python tools/econ_audit.py diagnose on the residuals", "required": true},
+        {"id": "hetero", "condition": "No heteroskedasticity or ARCH in the residuals, or robust inference used", "breaks": "Standard errors and tests", "how": "Breusch-Pagan; ARCH LM", "required": false},
+        {"id": "normal", "condition": "Residuals roughly normal, or the sample is large enough that it does not matter", "breaks": "Small-sample tests", "how": "Jarque-Bera; look at outliers and dummy-worthy events", "required": false},
+        {"id": "stability", "condition": "Parameters stable over the sample; no structural break left unmodelled", "breaks": "The long-run relation describes no single period", "how": "CUSUM and CUSUM of squares; Chow or Bai-Perron tests at known events", "required": true},
+        {"id": "ecm", "condition": "Error-correction coefficient negative and between -1 and 0 (or a reason given), and significant", "breaks": "No adjustment to the long run; explosive or oscillating adjustment", "how": "Report the coefficient with its standard error", "required": true}
+      ]
+    },
+    "var": {
+      "name": "Vector autoregression (VAR) and impulse responses",
+      "conditions": [
+        {"id": "lags", "condition": "Lag length chosen by a stated rule and enough to remove residual autocorrelation", "breaks": "Impulse responses biased; inference invalid", "how": "Information criteria; then residual tests", "required": true},
+        {"id": "serial", "condition": "No residual autocorrelation", "breaks": "Coefficients and impulse responses biased", "how": "Portmanteau or LM test on the residual vector; Ljung-Box on each equation", "required": true},
+        {"id": "stable", "condition": "The VAR is stable (all roots inside the unit circle), or nonstationarity is handled deliberately", "breaks": "Impulse responses do not die out; inference nonstandard", "how": "Report the largest root modulus", "required": true},
+        {"id": "identification", "condition": "The identifying restrictions (ordering, signs, external instrument, long-run) are stated and defended for this economy", "breaks": "Shocks have no economic meaning", "how": "State the scheme; try a reasonable alternative ordering or scheme", "required": true},
+        {"id": "bands", "condition": "Confidence bands account for estimation uncertainty with a valid method for the sample", "breaks": "Bands too narrow", "how": "Bootstrap or Bayesian bands; state the method and the coverage", "required": false},
+        {"id": "dof", "condition": "Enough observations for the number of parameters", "breaks": "Overfitting", "how": "Count parameters per equation against observations; consider a Bayesian VAR", "required": false}
+      ]
+    },
+    "vecm": {
+      "name": "Vector error-correction model (VECM)",
+      "conditions": [
+        {"id": "integration", "condition": "Variables are I(1)", "breaks": "Cointegration tests invalid", "how": "ADF and KPSS in levels and differences", "required": true},
+        {"id": "rank", "condition": "Cointegration rank chosen by a test with the right deterministic terms, and plausible", "breaks": "Long-run relations wrong in number", "how": "Johansen trace and maximum-eigenvalue tests; small-sample corrections", "required": true},
+        {"id": "normalization", "condition": "Long-run relations identified with stated restrictions and economically sensible signs", "breaks": "Long-run coefficients have no meaning", "how": "Report restrictions and the likelihood-ratio test of them", "required": true},
+        {"id": "serial", "condition": "No residual autocorrelation", "breaks": "Rank tests and coefficients invalid", "how": "Residual LM tests; Ljung-Box per equation", "required": true},
+        {"id": "stability", "condition": "Parameters stable; no unmodelled break", "breaks": "Long-run relation spurious across regimes", "how": "Recursive estimates; break tests", "required": true}
+      ]
+    },
+    "iv": {
+      "name": "Instrumental variables (2SLS, GMM)",
+      "conditions": [
+        {"id": "relevance", "condition": "Instruments strong", "breaks": "Estimates biased toward OLS; tests size-distorted", "how": "First-stage F (effective F of Montiel Olea and Pflueger); weak-IV robust intervals (Anderson-Rubin) when weak", "required": true},
+        {"id": "exclusion", "condition": "Instruments affect the outcome only through the endogenous regressor", "breaks": "Estimates biased; untestable with exact identification", "how": "Argue from the design; overidentification test (Hansen J) when there are more instruments than regressors; placebo outcomes", "required": true},
+        {"id": "monotone", "condition": "With heterogeneous effects: monotonicity holds, and the estimate is read as a local average effect for compliers", "breaks": "What the estimate means", "how": "State the population the estimate refers to", "required": false},
+        {"id": "many", "condition": "Not too many instruments relative to observations", "breaks": "Overfitting the first stage; bias toward OLS", "how": "Count instruments; compare with LIML", "required": false},
+        {"id": "errors", "condition": "Standard errors robust to heteroskedasticity and clustering where needed", "breaks": "Inference", "how": "State the error structure used", "required": true}
+      ]
+    },
+    "panel-fe": {
+      "name": "Panel regression with fixed effects",
+      "conditions": [
+        {"id": "strict-exog", "condition": "Regressors strictly exogenous given the fixed effects (no feedback from past outcomes to current regressors)", "breaks": "Bias, which does not vanish with more units when the time dimension is short", "how": "Test leads of the regressors; with a lagged dependent variable and short panels, use a GMM estimator (Arellano-Bond) instead", "required": true},
+        {"id": "nickell", "condition": "With a lagged dependent variable: the time dimension is long, or a dynamic panel estimator is used", "breaks": "Nickell bias of order 1/T", "how": "Report T; compare with Arellano-Bond or bias-corrected estimates", "required": true},
+        {"id": "cluster", "condition": "Standard errors clustered by unit (and time if needed), with enough clusters", "breaks": "Standard errors too small", "how": "State the clustering; wild cluster bootstrap with few clusters", "required": true},
+        {"id": "csd", "condition": "Cross-sectional dependence handled (common shocks)", "breaks": "Standard errors too small; bias with heterogeneous loadings", "how": "Pesaran CD test; time effects or Driscoll-Kraay errors", "required": false},
+        {"id": "within", "condition": "Enough within-unit variation in the regressors of interest", "breaks": "Estimates rest on a few units", "how": "Report within and between standard deviations", "required": false}
+      ]
+    },
+    "did": {
+      "name": "Difference-in-differences and event studies",
+      "conditions": [
+        {"id": "parallel", "condition": "Parallel trends: without treatment, treated and control units would have moved together", "breaks": "The estimate is not the treatment effect", "how": "Pre-treatment event-study coefficients; sensitivity to violations (Rambachan and Roth)", "required": true},
+        {"id": "anticipation", "condition": "No anticipation before treatment", "breaks": "Effect partly in the pre-period", "how": "Pre-period coefficients near the treatment date", "required": true},
+        {"id": "staggered", "condition": "With staggered timing and heterogeneous effects: an estimator that avoids negative weights (Callaway-Sant'Anna, Sun-Abraham, de Chaisemartin-D'Haultfoeuille)", "breaks": "Two-way fixed effects can have the wrong sign", "how": "Goodman-Bacon decomposition; compare with a robust estimator", "required": true},
+        {"id": "spillover", "condition": "No spillovers from treated to control units", "breaks": "Control group contaminated", "how": "Argue from the setting; drop nearby controls", "required": false},
+        {"id": "cluster", "condition": "Standard errors clustered at the level of treatment assignment", "breaks": "Standard errors too small", "how": "State the clustering and the number of treated clusters", "required": true}
+      ]
+    },
+    "local-projections": {
+      "name": "Local projections (Jorda)",
+      "conditions": [
+        {"id": "shock", "condition": "The shock measure is exogenous or identified (instrument, narrative series, or controls that make it so)", "breaks": "Responses are not causal", "how": "State the identification; test predictability of the shock from past data", "required": true},
+        {"id": "controls", "condition": "Enough lags of the outcome and the shock as controls", "breaks": "Bias from omitted dynamics", "how": "Vary the number of lags", "required": true},
+        {"id": "serial", "condition": "Inference robust to the serial correlation that local projections create at horizons above one", "breaks": "Bands too narrow", "how": "Newey-West or lag-augmented local projections (Montiel Olea and Plagborg-Moller)", "required": true},
+        {"id": "horizon", "condition": "Long horizons read with care: fewer observations and wider bands", "breaks": "Noise read as a response", "how": "Report observations by horizon", "required": false}
+      ]
+    },
+    "logit-probit": {
+      "name": "Binary choice (logit, probit)",
+      "conditions": [
+        {"id": "marginal", "condition": "Effects reported as marginal effects or probabilities, not raw coefficients", "breaks": "Magnitudes misread", "how": "Average marginal effects with standard errors", "required": true},
+        {"id": "separation", "condition": "No complete or quasi-complete separation", "breaks": "Coefficients and standard errors explode", "how": "Check for perfect prediction; Firth correction", "required": true},
+        {"id": "exog", "condition": "Regressors exogenous", "breaks": "Coefficients biased", "how": "Argue from the design; control function approach", "required": true},
+        {"id": "fit", "condition": "Model fits reasonably (calibration, not only significance)", "breaks": "Predicted probabilities misleading", "how": "Hosmer-Lemeshow or calibration plot; out-of-sample classification", "required": false}
+      ]
+    }
+  },
+  "aliases": {"regression": "ols", "linear": "ols", "bounds": "ardl", "svar": "var", "cointegration": "vecm", "2sls": "iv", "gmm-iv": "iv", "fixed-effects": "panel-fe", "fe": "panel-fe", "event-study": "did", "diff-in-diff": "did", "lp": "local-projections", "logit": "logit-probit", "probit": "logit-probit"}
+}
