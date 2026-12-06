@@ -1779,6 +1779,7 @@ class TestTranslate(unittest.TestCase):
 from test_agents import *  # noqa: E402,F401,F403  (protocol, MCP, workspace, loop and economy tests)
 from test_research import *  # noqa: E402,F401,F403  (Open Problems Lab)
 from test_replication import *  # noqa: E402,F401,F403  (Paper Replication Lab)
+from test_models import *  # noqa: E402,F401,F403  (model routing)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

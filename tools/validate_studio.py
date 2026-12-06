@@ -5,7 +5,7 @@ Checks: agent count and frontmatter, skill frontmatter, agent references in skil
 agents, links to next skills, rules/templates present, hooks parse, settings.json valid,
 copies for other coding agents in sync with .claude/ (tools/sync_agents.py), Cursor hooks valid.
 
-Usage: python tools/validate_studio.py [--expect-agents 157] [--expect-skills 114]
+Usage: python tools/validate_studio.py [--expect-agents 157] [--expect-skills 115]
 """
 import argparse
 import glob
@@ -39,7 +39,7 @@ def frontmatter(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--expect-agents", type=int, default=157)
-    ap.add_argument("--expect-skills", type=int, default=114)
+    ap.add_argument("--expect-skills", type=int, default=115)
     args = ap.parse_args()
 
     agents = {}

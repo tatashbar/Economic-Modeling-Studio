@@ -1,0 +1,53 @@
+{
+  "_about": "Which AI model does which work. Agents are grouped in three groups; a profile gives each group a model and an effort level, and can add a second model from another provider as supervisor or idea partner. Choose a profile with: python tools/models.py use <profile>. Agents not listed under hard or light are standard. See docs/model-routing.md.",
+  "groups": {
+    "hard": "Hard reasoning: solving and checking models, identification, proofs and certificates, validation and equivalence verdicts, planning a whole project",
+    "standard": "Most specialist work: building, estimating, translating, analysing data and writing",
+    "light": "Searching and reading: literature and priority searches, locating papers and packages, extracting claims, cataloguing"
+  },
+  "agents": {
+    "hard": [
+      "algorithmic-game-theory-specialist", "bayesian-dsge-estimation-specialist", "certificate-checker",
+      "code-translation-architect", "economic-reasoning-specialist", "exact-computation-specialist",
+      "global-solution-specialist", "hank-specialist", "independent-reimplementation-specialist",
+      "independent-verifier", "information-design-contracts-specialist", "lean-formalization-specialist",
+      "mechanism-design-specialist", "model-validation-specialist", "modeling-methodology-specialist",
+      "neural-solver-specialist", "numerical-methods-specialist", "obc-zlb-specialist",
+      "open-problems-orchestrator", "paper-replication-orchestrator", "perturbation-solution-specialist",
+      "proof-writer", "replication-auditor", "shock-identification-specialist",
+      "simulation-based-inference-specialist", "symbolic-derivation-specialist",
+      "theory-and-model-results-checker", "translation-equivalence-auditor"
+    ],
+    "light": [
+      "data-governance-metadata-specialist", "open-problem-scout", "paper-claims-extractor",
+      "priority-sweep-specialist", "rag-knowledge-specialist", "replication-package-locator",
+      "research-note-analyst", "statement-keeper"
+    ]
+  },
+  "claude_models": ["inherit", "fable", "opus", "sonnet", "haiku"],
+  "efforts": ["low", "medium", "high", "xhigh", "max"],
+  "profiles": {
+    "single": {
+      "description": "Every agent uses the model and effort of the session; the default.",
+      "groups": {"hard": {"model": "inherit"}, "standard": {"model": "inherit"}, "light": {"model": "inherit"}}
+    },
+    "mixed": {
+      "description": "Fable at high effort for hard work, Fable at medium for most work, Opus for searching and reading.",
+      "groups": {"hard": {"model": "fable", "effort": "high"}, "standard": {"model": "fable", "effort": "medium"}, "light": {"model": "opus", "effort": "medium"}}
+    },
+    "economy": {
+      "description": "Opus at high effort for hard work, Sonnet for most work, Haiku for searching and reading.",
+      "groups": {"hard": {"model": "opus", "effort": "high"}, "standard": {"model": "sonnet", "effort": "medium"}, "light": {"model": "haiku", "effort": "low"}}
+    },
+    "worker-supervisor": {
+      "description": "As mixed, plus a model from another provider that proposes ideas and reviews the work before it is accepted (/model-team).",
+      "groups": {"hard": {"model": "fable", "effort": "high"}, "standard": {"model": "fable", "effort": "medium"}, "light": {"model": "opus", "effort": "medium"}},
+      "partner": "supervisor"
+    }
+  },
+  "providers": {
+    "openai": {"sdk": "openai", "key_env": "OPENAI_API_KEY"},
+    "anthropic": {"sdk": "anthropic", "key_env": "ANTHROPIC_API_KEY"},
+    "openai-compatible": {"sdk": "openai", "key_env": "set key_env in the role", "note": "Any service with an OpenAI-compatible endpoint (base_url): Gemini, OpenRouter, a local server such as LM Studio or Ollama"}
+  }
+}

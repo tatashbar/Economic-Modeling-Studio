@@ -24,6 +24,7 @@ translations/incoming/*
 # Runtime state
 production/session-state/*
 !production/session-state/.gitkeep
+production/model-team/
 
 # Python / Julia / MATLAB artifacts
 __pycache__/

@@ -3,7 +3,7 @@
 
 studio:
   name: "Economic Modeling Studio"
-  version: "3.7.0"
+  version: "3.8.0"
   default_language: "en"
 
 # How much process each model class needs. See .claude/docs/model-classes.md
@@ -42,6 +42,15 @@ translation:
   default_rtol: 1.0e-6
   default_atol: 1.0e-9
   independent_equivalence_audit: true
+
+# AI models (see docs/model-routing.md). Values are JSON, one setting per line.
+# Choose a profile with `python tools/models.py use <profile>`; your own choices, partner models and
+# external_models_allowed go in studio-config.local.yaml, which git ignores. API keys stay in environment variables.
+models:
+  profile: "single"
+  external_models_allowed: false
+  roles: {"supervisor": {"provider": "openai", "model": "", "effort": "high"}, "ideation": {"provider": "openai", "model": "", "effort": "medium"}}
+  max_file_kb: 400
 
 # Lego view of models (see docs/lego.md)
 lego:

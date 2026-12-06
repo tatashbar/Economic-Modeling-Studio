@@ -2,9 +2,9 @@
 
 # Economic Modeling Studio
 
-**Version 3.7.0**
+**Version 3.8.0**
 
-A studio for building, estimating, validating and using economic models. **157 specialist agents** and **114 skills** (workflow commands such as `/build-dsge` or `/validate-model`) cover specification, building, estimation and independent validation for semi-structural projection and DSGE, input-output and CGE, trade and climate-economy models, deep learning, reinforcement learning, neural-network solvers, LLM-based tools, agent-based and game-theoretic models, and other econometric models, as well as the replication of published papers and research on open problems in economic theory and game theory. The studio also lets you work with every model as a **lego set**: a core model with plug-and-play components that can be added, swapped or removed, with explicit interfaces and the impact of every change checked first. It also **translates model code** between the languages and software economists use (Stata, R, Python, MATLAB, Dynare, EViews, SAS, GAMS, NetLogo, Vensim, Fortran, COBOL and more, 67 in all, including the new matrix language Cozy), and tests the translation against the original's outputs. It works with any coding agent that reads `AGENTS.md`: Claude Code, Codex, Cursor, Grok Build, Gemini CLI and others.
+A studio for building, estimating, validating and using economic models. **157 specialist agents** and **115 skills** (workflow commands such as `/build-dsge` or `/validate-model`) cover specification, building, estimation and independent validation for semi-structural projection and DSGE, input-output and CGE, trade and climate-economy models, deep learning, reinforcement learning, neural-network solvers, LLM-based tools, agent-based and game-theoretic models, and other econometric models, as well as the replication of published papers and research on open problems in economic theory and game theory. The studio also lets you work with every model as a **lego set**: a core model with plug-and-play components that can be added, swapped or removed, with explicit interfaces and the impact of every change checked first. It also **translates model code** between the languages and software economists use (Stata, R, Python, MATLAB, Dynare, EViews, SAS, GAMS, NetLogo, Vensim, Fortran, COBOL and more, 67 in all, including the new matrix language Cozy), and tests the translation against the original's outputs. It works with any coding agent that reads `AGENTS.md`: Claude Code, Codex, Cursor, Grok Build, Gemini CLI and others.
 
 > The repository contains the studio (agents, commands, rules, templates and guardrails), not a library of finished models. Models are built in your own copy.
 
@@ -21,7 +21,7 @@ A studio for building, estimating, validating and using economic models. **157 s
 See [For AI agents](#for-ai-agents) and [docs/agents.md](docs/agents.md).
 
 ## Contents
-- [How it works](#how-it-works) · [Setup](#setup) · [Quick start](#quick-start) · [Updating](#updating-to-a-new-version) · [Demo videos](#demo-videos) · [Typical uses](#typical-uses) · [Works with your coding agent](#works-with-your-coding-agent) · [What it covers](#what-it-covers)
+- [How it works](#how-it-works) · [Setup](#setup) · [Quick start](#quick-start) · [Updating](#updating-to-a-new-version) · [Demo videos](#demo-videos) · [Typical uses](#typical-uses) · [Works with your coding agent](#works-with-your-coding-agent) · [Several AI models](#several-ai-models) · [What it covers](#what-it-covers)
 - [The agents](#the-agents) · [The skills](#the-skills) ([commands](#commands), [workflows](#typical-workflows)) · [For AI agents](#for-ai-agents) · [Models as lego sets](#models-as-lego-sets) · [Quality controls](#quality-controls) · [Repository layout](#repository-layout)
 - [Intended use: public data only](#intended-use-public-data-only) · [Limitations](#limitations) · [Customizing](#customizing) · [Version history](#version-history) · [Acknowledgements](#acknowledgements) · [Disclaimer](#disclaimer)
 
@@ -213,6 +213,16 @@ The studio is not tied to one assistant. Instructions, commands and rules are pl
 
 Tool conventions change quickly. If a tool moves its folders, update `tools/sync_agents.py` and regenerate.
 
+### Several AI models
+
+By default every agent runs on the session's model. The studio can instead give each kind of work its own model and effort, and bring in a second model to check the first:
+
+- **Groups.** Agents are grouped as hard (proofs, solving and validating models), standard (most work) and light (literature and priority searches). A profile gives each group a model and effort: `mixed` uses Fable at high effort for hard work, Fable at medium for most work and Opus for searching; `economy` uses Opus, Sonnet and Haiku. `python tools/models.py use mixed` applies it; `use single` goes back to one model.
+- **Worker and supervisor.** A partner model from another provider (an OpenAI model, another Claude model, Gemini or a local model) proposes ideas before the work and reviews it after, while the session's model develops and drafts. It runs in the same session (`python tools/models.py ask`) or in a second coding agent opened on the same folder, for example Codex next to Claude Code.
+- **Safeguards.** Nothing goes to a partner's provider until you allow it in your local settings; restricted, internal and raw data and secret files are never sent; API keys stay in environment variables.
+
+Run `/model-team` to set it up. Details: [several AI models](docs/model-routing.md).
+
 ## What it covers
 
 | Model family | Methods and models |
@@ -265,7 +275,7 @@ Models are classed **small, medium or large**, and effort scales with class (see
 | Communication and capacity building | 5 | policy briefs, technical documentation, visualization, stakeholder liaison, training design |
 
 ## The skills
-114 skills, each a packaged workflow that you run as a slash command (`$name` in Codex). They are listed by stage below; the [skill catalog](docs/skill-catalog.md) gives each one's primary agent and purpose.
+115 skills, each a packaged workflow that you run as a slash command (`$name` in Codex). They are listed by stage below; the [skill catalog](docs/skill-catalog.md) gives each one's primary agent and purpose.
 
 Skills follow a common template, so each command behaves predictably:
 - **Purpose and prerequisites:** what the skill produces and what must exist first, such as a scope note, a model spec or data.
@@ -280,7 +290,7 @@ Skills follow a common template, so each command behaves predictably:
 
 | Stage | Commands |
 |---|---|
-| Onboarding | `/start` `/help` `/project-stage-detect` `/setup-environment` `/adopt` `/settings` |
+| Onboarding | `/start` `/help` `/project-stage-detect` `/setup-environment` `/adopt` `/settings` `/model-team` |
 | Scoping and design | `/research-plan` `/scope-question` `/select-model-class` `/model-brief` `/literature-review` `/model-spec` `/calibration-plan` `/data-requirements` `/quick-model` |
 | Build: macro and structural | `/build-semi-structural` `/build-fpas` `/build-financial-programming` `/build-dsge` `/build-hank` `/build-multicountry` `/build-sfc` |
 | Build: sectoral, trade, climate | `/build-io-sam` `/build-cge` `/build-trade-model` `/build-climate-macro` |
@@ -327,7 +337,7 @@ python tools/studio_api.py call '{"op":"lego.check","a":{"m":"lego/examples/smal
 python tools/studio_api.py serve        # JSON lines on standard input and output, for programs
 ```
 
-**MCP, for any client.** The studio can also be connected to any MCP client, so that agents in that client can use it. `tools/mcp_server.py` is the connection, set up once in the client: every operation becomes a tool, the 114 skills are prompts, and the protocol, registries and guides are resources. Setup files are included for Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), VS Code (`.vscode/mcp.json`) and Gemini CLI (`.gemini/settings.json`); Codex, Claude Desktop, Windsurf and other clients take the same command (see [docs/agents.md](docs/agents.md#connecting-mcp-clients)). **Hundreds of MCP servers:** `tools/mcp_gateway.py` puts many MCP servers (the studio, data sources, other tools) behind one. It starts them in parallel and lets the agent search all their tools by keyword. It also runs many calls in parallel in one request and keeps working when a server fails. In a test, it connected one agent to 100 servers at once.
+**MCP, for any client.** The studio can also be connected to any MCP client, so that agents in that client can use it. `tools/mcp_server.py` is the connection, set up once in the client: every operation becomes a tool, the 115 skills are prompts, and the protocol, registries and guides are resources. Setup files are included for Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), VS Code (`.vscode/mcp.json`) and Gemini CLI (`.gemini/settings.json`); Codex, Claude Desktop, Windsurf and other clients take the same command (see [docs/agents.md](docs/agents.md#connecting-mcp-clients)). **Hundreds of MCP servers:** `tools/mcp_gateway.py` puts many MCP servers (the studio, data sources, other tools) behind one. It starts them in parallel and lets the agent search all their tools by keyword. It also runs many calls in parallel in one request and keeps working when a server fails. In a test, it connected one agent to 100 servers at once.
 
 **Many agents, one model.** `tools/workspace.py` is a shared workspace where agents work on tracks of a model. Each track is a line of work that can be forked and merged. Every write is checked against the version the agent read, so with 100 agents writing at once no write is lost. Agents divide work with leases, leave each other notes and ask people questions. Everything is logged.
 
@@ -433,7 +443,7 @@ The studs on each brick are shared among its elements in proportion to their cou
 AGENTS.md                  project instructions for every coding agent (CLAUDE.md and GEMINI.md import it)
 studio-config.yaml         rigor by model class, data classes, approved toolchains, AI governance
 .claude/agents/            157 agent definitions
-.claude/skills/            114 commands (one SKILL.md each)
+.claude/skills/            115 commands (one SKILL.md each)
 .claude/rules/             path-scoped standards (models, DSGE, sectoral/trade/climate, econometrics, R, Stata, EViews, GEMPACK, lego manifests, code translation, AI/ML, RL, LLM, data, forecasts, validation, ...)
 .claude/hooks/             Python guard scripts: session context, command guard, protected paths, document checks, audit log
 .agents/ .grok/ .cursor/   generated copies of commands and rules for other coding agents; Cursor hooks
@@ -473,6 +483,7 @@ tools/lego_view.py         isometric 3D picture of a lego set (self-contained HT
 tools/intake.py            reads research notes (numbered paragraphs), inventories data workbooks and shows the formulas behind them, for /research-plan
 tools/report.py            writes a Word report and a PowerPoint presentation from a Markdown results report, and collects all results in one folder and zip (standard library only)
 tools/translate.py         code translation: languages, idioms, inventory of a code folder, translation workspace and plan, output comparison, source check
+tools/models.py            which AI model and effort each group of agents uses (profiles), and requests to partner models from other providers
 tools/validate_studio.py   integrity check (counts, references, hooks, settings, lego catalog and examples)
 tools/test_studio.py       tests for hooks, guards, lego engine, agent adapters and documentation consistency
 tools/test_agents.py       tests for the machine side: protocol, and the parts built on it (run with test_studio.py)
@@ -503,6 +514,7 @@ Adapt `studio-config.yaml` and `.claude/docs/confidentiality-and-ai-use.md` to t
 Agents and skills are Markdown files with YAML frontmatter; edit them freely. After changes run `python tools/validate_studio.py`. To add an agent, create `.claude/agents/<name>.md` and list it as a peer in the related agents. To add a command, create `.claude/skills/<name>/SKILL.md`. Path-scoped standards live in `.claude/rules/`. After changing commands or rules, run `python tools/sync_agents.py` to update the copies for other coding agents.
 
 ## Version history
+- **3.8.0** — Several AI models in one studio. Agents fall into three groups (hard, standard, light), and a profile gives each group a model and an effort level, for example Fable at high effort for proofs and validation, Fable at medium for most work and Opus for literature and priority searches (`python tools/models.py use mixed`). A partner model from another provider (OpenAI, Anthropic, or any OpenAI-compatible service such as Gemini or a local model) can propose ideas and supervise the work, in the same session or in a second coding agent on the same folder. Nothing is sent to a partner until the user allows it, and restricted, internal and raw data are never sent. New command `/model-team` and guide `docs/model-routing.md`.
 - **3.7.0** — Code translation ends with an idiom pass: after the comparison passes, the translator looks in the target's manual and packages for functions that replace hand-written math (least squares, derivatives, sums of squares, tables built row by row), changes one construct at a time and reruns the comparison. Language catalog entries can list these native functions, and the plan shows them. The Python-to-Cozy example now includes a review by Cozy's author and his idiomatic revision, which writes byte-identical outputs.
 - **3.6.0** — Code translation covers 67 languages and tools, up from 32. New: agent-based and system-dynamics tools (NetLogo, Mesa, Repast, MASON, AnyLogic, Vensim, Stella, Powersim, Modelica), model languages (MPSGE, gEcon, Dolo, the Macroeconomic Model Data Base, MATLAB DSGE toolkits), optimization languages (Pyomo, JuMP, MathProg, OPL, Mosel, AIMMS, LINGO, MiniZinc), seasonal adjustment and time series (X-13ARIMA-SEATS, JDemetra+, PcGive, Microfit, JMulTi, SHAZAM), Bayesian tools (PyMC, NumPyro, Turing.jl), Minitab, JMP and Statistica, each with its pitfalls, and Cozy, a new matrix language for econometrics. Files are recognized by content where languages share an extension. A Python program was translated to Cozy from its manual alone and matched the original's outputs.
 - **3.5.0** — Paper Replication Lab (PRL): give the studio a paper or a working paper and find out to what extent its results hold and by how much. Ten agents (orchestration, claims extraction, replication-package search, data reconstruction, computational reproduction, independent reimplementation, robustness reanalysis, theory and model results, assessment, reports), eight commands (`/replicate-paper` and the steps it runs) and a rule that keeps four levels apart (reproduction, reimplementation, reanalysis, extension). New tool `tools/replication.py`: a replication ledger, draft claims from a PDF, fixed status words, relative differences, ratios, confidence and prediction intervals, "holds in k of n variants", a root cause for every gap, a report and a wording check; protocol operations `prl.*`. A worked example in `replication/examples/` replicates a made-up paper with deliberate slips. Thanks to Gon Huertas for the idea.

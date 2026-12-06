@@ -1,6 +1,6 @@
 # Skill Catalog
 
-114 slash commands. Source of truth: `.claude/skills/`.
+115 slash commands. Source of truth: `.claude/skills/`.
 
 ## Onboarding
 
@@ -12,6 +12,7 @@
 | `/setup-environment` [matlab-dynare|python|julia|r|mixed] | `python-julia-engineer` | Sets up language toolchains, project folders, data classification levels and studio configuration for the chosen model stack. |
 | `/adopt` [path-to-existing-model] | `modeling-methodology-specialist` | Brings an existing model or codebase into the studio: inventories it, reverse-documents it and plans validation and migration. |
 | `/settings` [show|set <key> <value>] | `project-planning-specialist` | Views or changes studio configuration: rigor level, default languages, review requirements and confidentiality defaults. |
+| `/model-team` [show|use <profile>|supervise <task>|ideas <problem>] | `project-planning-specialist` | Chooses which AI models do which work (a stronger model or higher effort for hard tasks, a cheaper one for searching), and runs a worker and a supervisor from different models or providers, in one session or two. |
 
 ## Scoping & Design
 
